@@ -2,7 +2,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useScroll, useMotionValueEvent, useSpring, useTransform, motion } from 'framer-motion';
 
-import framePaths from './framesList2';
+import framePaths from './framesList';
 
 const DeepDive = () => {
     const containerRef = useRef(null);

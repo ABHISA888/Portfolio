@@ -3,7 +3,6 @@ import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { useTheme } from "../context/ThemeContext";
-import Lightning from "./Lightning";
 const userImage = "/assets/me.png";
 
 const Hero = () => {
@@ -24,15 +23,7 @@ const Hero = () => {
   return (
     <div ref={containerRef} className="relative w-full h-screen bg-neutral-50 dark:bg-black overflow-hidden font-sans flex items-end justify-center transition-colors duration-300">
 
-      {/* 1. Full-Screen Cinematic Lightning */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-40">
-        <Lightning
-          hue={30}
-          intensity={0.4}
-          speed={1}
-          size={1.5}
-        />
-      </div>
+
       {/* 2. Background Elements (Liquid Glass Feel) */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {/* Animated Glass Blobs */}
