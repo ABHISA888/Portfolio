@@ -5,7 +5,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { useSound } from '../context/SoundContext';
-import Lightning from './Lightning';
 import VantaClouds from './VantaClouds';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,7 +16,6 @@ const PortalIntro = ({ onComplete }) => {
     const impactTriggered = useRef(false);
     const { playSound } = useSound();
     const audioStarted = useRef(false);
-    const [intensity, setIntensity] = useState(1);
 
     useGSAP(() => {
         if (!containerRef.current) return;
@@ -32,15 +30,7 @@ const PortalIntro = ({ onComplete }) => {
                 onUpdate: (self) => {
                     const progress = self.progress;
 
-                    // Lightning intensity logic
-                    if (progress >= 0.3 && progress <= 0.7) {
-                        const lightningProgress = (progress - 0.3) / 0.4;
-                        setIntensity(1 + lightningProgress * 4);
-                    } else if (progress > 0.7) {
-                        setIntensity(5);
-                    } else {
-                        setIntensity(1);
-                    }
+
 
                     // Audio logic (starts at 50%)
                     if (progress >= 0.5 && !audioStarted.current) {
@@ -144,15 +134,7 @@ const PortalIntro = ({ onComplete }) => {
                     <VantaClouds />
                 </div>
 
-                {/* Layer 1: Lightning component */}
-                <div className="absolute inset-0 z-10 opacity-70 pointer-events-none">
-                    <Lightning
-                        hue={260}
-                        intensity={intensity}
-                        speed={1.5}
-                        size={1.2}
-                    />
-                </div>
+
 
                 {/* Layer 2: Floating Goosebump Text */}
                 <div className="relative z-20 flex flex-col items-center justify-center pointer-events-none gap-6">

@@ -7,7 +7,6 @@ const resumePdf = "/assets/Abhinivesh S resume.pdf";
 const qrImage = "/assets/QR profile.svg";
 import { FaGamepad, FaTrophy, FaMusic, FaCheckCircle, FaVolumeUp, FaVolumeMute, FaDownload } from "react-icons/fa";
 import { useSound } from "../context/SoundContext";
-import Lightning from "./Lightning";
 
 // High-Fidelity Digital Sound Effects
 const SOUNDS = {
@@ -146,13 +145,7 @@ const AboutPage = () => {
             {gamify && (
                 <>
                     <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
-                        <Lightning
-                            hue={30}
-                            speed={0.5}
-                            intensity={0.3}
-                            size={0.8}
-                            xOffset={-0.5}
-                        />
+
                     </div>
                     <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.05] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
                 </>
