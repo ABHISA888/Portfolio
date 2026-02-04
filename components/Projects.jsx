@@ -1,3 +1,4 @@
+'use client';
 import React, { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FaGithub, FaStar, FaCodeBranch, FaExternalLinkAlt } from "react-icons/fa";
@@ -16,7 +17,7 @@ const projects = [
         id: 2,
         title: "Word Hunt",
         description: "A word search game with a twist",
-        image: "/pics/gamepic.png", // NOTE: Ensure this image exists or use placeholder. User said "will give", assuming just use string for now.
+        image: "https://images.unsplash.com/photo-1632516196238-d6216a4224c5?w=400&h=250&fit=crop", // Placeholder
         tags: ["Three.js", "WebGL", "GSAP"],
         link: "https://github.com/ABHISA888/Word_Hunt.git",
         color: "from-emerald-500 to-green-500"
@@ -34,7 +35,7 @@ const projects = [
         id: 4,
         title: "AI enthusiast's Hub",
         description: "A platform for indie developers to showcase their work and connect with others",
-        image: "/pics/asappic.png",
+        image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=250&fit=crop",
         tags: ["React Native", "UI/UX", "Animation"],
         link: "https://github.com/kalviumcommunity/S76_AI_Enthusiasts_Hub.git",
         color: "from-violet-500 to-purple-500"
@@ -61,9 +62,17 @@ const projects = [
 
 const Projects = () => {
     const containerRef = useRef(null);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     return (
-        <section ref={containerRef} className="relative w-full py-24 bg-neutral-950 text-white overflow-hidden">
+        <section ref={containerRef} className="relative w-full py-24 bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-white overflow-hidden transition-colors duration-300">
             <div className="container mx-auto px-6">
                 <motion.div
                     initial={{ opacity: 0, x: -50 }}
@@ -71,19 +80,19 @@ const Projects = () => {
                     transition={{ duration: 0.8 }}
                     className="mb-16"
                 >
-                    <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+                    <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-neutral-900 to-gray-500 dark:from-white dark:to-gray-500 transition-all duration-300">
                         Selected Works
                     </h2>
                 </motion.div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
                     {projects.map((project, i) => (
                         <ProjectCard key={project.id} project={project} index={i} />
                     ))}
                 </div>
 
                 {/* Real-time GitHub Section */}
-                <GithubSection />
+                <GithubSection isMobile={isMobile} />
             </div>
         </section>
     );
@@ -113,17 +122,17 @@ const ProjectCard = ({ project, index }) => {
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-80" />
 
             {/* Content */}
-            <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                <div className="mb-4 flex flex-wrap gap-2">
+            <div className="absolute inset-0 p-4 md:p-8 flex flex-col justify-end">
+                <div className="mb-2 md:mb-4 flex flex-wrap gap-1 md:gap-2">
                     {project.tags.map(tag => (
-                        <span key={tag} className="text-xs font-bold px-2 py-1 bg-white/10 rounded-full text-white/80 backdrop-blur-sm">
+                        <span key={tag} className="text-[8px] md:text-xs font-bold px-1.5 md:px-2 py-0.5 md:py-1 bg-white/10 rounded-full text-white/80 backdrop-blur-sm">
                             {tag}
                         </span>
                     ))}
                 </div>
 
-                <h3 className="text-3xl font-bold mb-2 text-white group-hover:text-orange-500 transition-colors">{project.title}</h3>
-                <p className="text-gray-300 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0">
+                <h3 className="text-lg md:text-3xl font-bold mb-1 md:mb-2 text-white group-hover:text-orange-500 transition-colors leading-tight">{project.title}</h3>
+                <p className="hidden md:block text-gray-300 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0">
                     {project.description}
                 </p>
             </div>
@@ -131,7 +140,7 @@ const ProjectCard = ({ project, index }) => {
     );
 };
 
-const GithubSection = () => {
+const GithubSection = ({ isMobile }) => {
     const [repos, setRepos] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -164,9 +173,9 @@ const GithubSection = () => {
                 Latest form <span className="text-orange-500">GitHub</span>
             </motion.h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 {repos.map((repo, i) => (
-                    <GithubCard key={repo.id} repo={repo} index={i} />
+                    <GithubCard key={repo.id} repo={repo} index={i} isMobile={isMobile} />
                 ))}
             </div>
 
@@ -185,46 +194,42 @@ const GithubSection = () => {
     );
 };
 
-const GithubCard = ({ repo, index }) => {
+const GithubCard = ({ repo, index, isMobile }) => {
     return (
         <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
             viewport={{ once: true }}
-            className="group p-6 bg-neutral-900 border border-neutral-800 rounded-2xl hover:border-orange-500/50 transition-all hover:-translate-y-2"
+            className="group p-4 md:p-6 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl hover:border-orange-500/50 transition-all hover:-translate-y-2 shadow-sm dark:shadow-none"
         >
-            <div className="flex justify-between items-start mb-4">
-                <div className="p-3 bg-neutral-800 rounded-lg text-orange-500 group-hover:text-white group-hover:bg-orange-500 transition-colors">
-                    <FaGithub size={24} />
+            <div className="flex justify-between items-start mb-2 md:mb-4">
+                <div className="p-2 md:p-3 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-orange-500 group-hover:text-white group-hover:bg-orange-500 transition-colors">
+                    <FaGithub size={isMobile ? 18 : 24} />
                 </div>
                 <a href={repo.html_url} target="_blank" rel="noreferrer" className="text-gray-500 hover:text-white transition-colors">
-                    <FaExternalLinkAlt size={16} />
+                    <FaExternalLinkAlt size={isMobile ? 12 : 16} />
                 </a>
             </div>
 
-            <h3 className="text-xl font-bold text-white mb-2 truncate">{repo.name}</h3>
-            <p className="text-gray-400 text-sm line-clamp-2 h-10 mb-6">
+            <h3 className="text-sm md:text-xl font-bold text-neutral-900 dark:text-white mb-1 md:mb-2 truncate">{repo.name}</h3>
+            <p className="hidden md:block text-gray-600 dark:text-gray-400 text-sm line-clamp-2 h-10 mb-6 font-medium">
                 {repo.description || "No description available for this project."}
             </p>
 
-            <div className="flex items-center justify-between text-xs text-gray-500">
-                <div className="flex items-center gap-4">
+            <div className="flex items-center justify-between text-[10px] md:text-xs text-gray-500 mt-2 md:mt-0">
+                <div className="flex items-center gap-2 md:gap-4">
                     {repo.language && (
                         <div className="flex items-center gap-1">
-                            <span className="w-2 h-2 rounded-full bg-yellow-400" />
+                            <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-yellow-400" />
                             <span>{repo.language}</span>
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 md:gap-3">
                     <div className="flex items-center gap-1 hover:text-yellow-400">
-                        <FaStar />
+                        <FaStar size={isMobile ? 10 : 12} />
                         <span>{repo.stargazers_count}</span>
-                    </div>
-                    <div className="flex items-center gap-1 hover:text-blue-400">
-                        <FaCodeBranch />
-                        <span>{repo.forks_count}</span>
                     </div>
                 </div>
             </div>
