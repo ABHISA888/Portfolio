@@ -61,7 +61,7 @@ coverage/
 # OPTIONAL: IGNORE RAW SOURCE ASSETS
 # (Use ONLY if you store assets in public/)
 # ========================================
-public/assets/
+# public/assets/
 
 # ========================================
 # MISC

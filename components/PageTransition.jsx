@@ -16,25 +16,26 @@ const PageTransition = ({ children }) => {
 
     const variants = {
         initial: {
-            rotateY: 90,
             opacity: 0,
-            transformOrigin: "left",
+            filter: "blur(50px)",
+            scale: 1.1
         },
         animate: {
-            rotateY: 0,
             opacity: 1,
+            filter: "blur(0px)",
+            scale: 1,
             transition: {
                 duration: 0.8,
-                ease: [0.645, 0.045, 0.355, 1], // easeInOutQuint
+                ease: [0.22, 1, 0.36, 1],
             }
         },
         exit: {
-            rotateY: -90,
             opacity: 0,
-            transformOrigin: "right",
+            filter: "blur(20px)",
+            scale: 0.95,
             transition: {
                 duration: 0.8,
-                ease: [0.645, 0.045, 0.355, 1],
+                ease: [0.22, 1, 0.36, 1],
             }
         }
     };
@@ -47,7 +48,6 @@ const PageTransition = ({ children }) => {
                 animate="animate"
                 exit="exit"
                 variants={variants}
-                style={{ perspective: "2000px" }}
                 className="w-full"
             >
                 {children}

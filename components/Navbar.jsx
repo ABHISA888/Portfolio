@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
-import { Link as ScrollLink } from "react-scroll";
+import { Link as ScrollLink, scroller } from "react-scroll";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaTimes, FaVolumeUp, FaVolumeMute } from "react-icons/fa";
 import ThemeToggle from "./ThemeToggle";
@@ -12,7 +12,7 @@ const Navbar = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const isHome = location.pathname === "/";
-    const { isMuted, toggleMute } = useSound();
+    const { isMuted, playSound } = useSound();
 
     const { scrollY } = useScroll();
 
@@ -43,14 +43,28 @@ const Navbar = () => {
     const borderWidth = isHome ? homeBorderWidth : "0px";
     const shineOpacity = isHome ? homeShineOpacity : 0;
 
-    // Mobile menu toggle
+    const { toggleMute } = useSound();
+
+    // Sound effect for clicks
+    const playClick = () => playSound('/assets/mixkit-retro-game-notification-212.wav', 0.3);
+
+    // Navigation Handler
     const handleNavigation = (section) => {
+        playClick();
         if (!isHome) {
-            navigate("/");
-            setTimeout(() => {
-                const element = document.getElementById(section);
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
+            navigate(`/?scroll=${section}`);
+        } else {
+            const scrollerOptions = {
+                duration: 500,
+                delay: 0,
+                smooth: 'easeInOutQuart'
+            };
+
+            if (section === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                scroller.scrollTo(section, scrollerOptions);
+            }
         }
         setMobileMenuOpen(false);
     };
@@ -77,37 +91,32 @@ const Navbar = () => {
                 />
 
                 <div className="flex items-center gap-2 relative z-10">
-                    <RouterLink to="/" className="text-xl md:text-2xl font-black tracking-tighter text-white">
+                    <div
+                        onClick={() => handleNavigation('home')}
+                        className="text-xl md:text-2xl font-black tracking-tighter text-white cursor-pointer"
+                    >
                         Abhinivesh<span className="text-orange-500">.</span>
-                    </RouterLink>
+                    </div>
                 </div>
 
                 {/* Desktop Menu */}
                 <ul className="hidden md:flex gap-8 items-center text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] relative z-10">
                     <li>
-                        <RouterLink to="/" className={`hover:text-orange-500 transition-colors ${isHome ? 'text-white' : ''}`}>
+                        <span
+                            onClick={() => handleNavigation('home')}
+                            className={`cursor-pointer hover:text-orange-500 transition-colors ${isHome ? 'text-white' : ''}`}
+                        >
                             Home
-                        </RouterLink>
+                        </span>
                     </li>
                     {["Skills", "Projects", "Experience"].map((item) => (
                         <li key={item}>
-                            {isHome ? (
-                                <ScrollLink
-                                    to={item.toLowerCase()}
-                                    smooth={true}
-                                    duration={500}
-                                    className="cursor-pointer hover:text-orange-500 transition-colors"
-                                >
-                                    {item}
-                                </ScrollLink>
-                            ) : (
-                                <span
-                                    onClick={() => handleNavigation(item.toLowerCase())}
-                                    className="cursor-pointer hover:text-orange-500 transition-colors"
-                                >
-                                    {item}
-                                </span>
-                            )}
+                            <span
+                                onClick={() => handleNavigation(item.toLowerCase())}
+                                className="cursor-pointer hover:text-orange-500 transition-colors"
+                            >
+                                {item}
+                            </span>
                         </li>
                     ))}
                     <li>
@@ -131,9 +140,11 @@ const Navbar = () => {
                 <div className="hidden md:flex items-center gap-6 relative z-10">
                     <ThemeToggle />
 
-                    {/* Sound Toggle integrated in Navbar */}
                     <button
-                        onClick={toggleMute}
+                        onClick={() => {
+                            playClick();
+                            toggleMute();
+                        }}
                         className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all backdrop-blur-md"
                     >
                         {!isMuted ? <FaVolumeUp size={14} /> : <FaVolumeMute size={14} />}
@@ -142,6 +153,7 @@ const Navbar = () => {
                     <a
                         href="/assets/Abhinivesh S resume.pdf"
                         download="Abhinivesh_Resume.pdf"
+                        onClick={playClick}
                         className="px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-white transition-all backdrop-blur-md"
                     >
                         Resume
@@ -165,7 +177,10 @@ const Navbar = () => {
                     >
                         {/* Mobile Sound Toggle */}
                         <button
-                            onClick={toggleMute}
+                            onClick={() => {
+                                playClick();
+                                toggleMute();
+                            }}
                             className="w-16 h-16 flex items-center justify-center rounded-full bg-white/10 border border-white/20 text-white mb-4 animate-bounce"
                         >
                             {!isMuted ? <FaVolumeUp size={24} /> : <FaVolumeMute size={24} />}
@@ -177,33 +192,24 @@ const Navbar = () => {
                                     animate={{ y: 0 }}
                                     transition={{ duration: 0.5 }}
                                 >
-                                    {item === "Home" ? (
-                                        <RouterLink to="/" onClick={() => setMobileMenuOpen(false)} className="text-3xl font-black text-white hover:text-orange-500 uppercase">
-                                            {item}
-                                        </RouterLink>
-                                    ) : item === "About" ? (
-                                        <RouterLink to="/about" onClick={() => setMobileMenuOpen(false)} className="text-3xl font-black text-white hover:text-orange-500 uppercase">
+                                    {item === "About" ? (
+                                        <RouterLink
+                                            to="/about"
+                                            onClick={() => {
+                                                playClick();
+                                                setMobileMenuOpen(false);
+                                            }}
+                                            className="text-3xl font-black text-white hover:text-orange-500 uppercase"
+                                        >
                                             {item}
                                         </RouterLink>
                                     ) : (
-                                        isHome ? (
-                                            <ScrollLink
-                                                to={item.toLowerCase()}
-                                                smooth={true}
-                                                duration={500}
-                                                onClick={() => setMobileMenuOpen(false)}
-                                                className="text-3xl font-black text-white hover:text-orange-500 uppercase cursor-pointer"
-                                            >
-                                                {item}
-                                            </ScrollLink>
-                                        ) : (
-                                            <span
-                                                onClick={() => handleNavigation(item.toLowerCase())}
-                                                className="text-3xl font-black text-white hover:text-orange-500 uppercase cursor-pointer"
-                                            >
-                                                {item}
-                                            </span>
-                                        )
+                                        <span
+                                            onClick={() => handleNavigation(item.toLowerCase())}
+                                            className="text-3xl font-black text-white hover:text-orange-500 uppercase cursor-pointer"
+                                        >
+                                            {item}
+                                        </span>
                                     )}
                                 </motion.div>
                             </div>

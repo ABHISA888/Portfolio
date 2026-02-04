@@ -161,19 +161,7 @@ const ParallaxHero = () => {
                     </div>
                 </div>
 
-                {/* Dynamic Scroll Indicator */}
-                <div className="absolute bottom-12 right-12 z-30 flex items-center gap-6">
-                    <div className="flex flex-col items-end">
-                        <span className="text-white font-mono text-[10px] tracking-widest opacity-40 uppercase">System Status</span>
-                        <span className="text-orange-500 font-mono text-xs font-bold uppercase animate-pulse">Optimal Animation</span>
-                    </div>
-                    <div className="h-32 w-[2px] bg-white/10 relative overflow-hidden rounded-full">
-                        <motion.div
-                            style={{ height: useTransform(scrollYProgress, [0, 1], ["0%", "100%"]) }}
-                            className="w-full bg-orange-500 shadow-[0_0_15px_#f97316]"
-                        />
-                    </div>
-                </div>
+
 
             </div>
         </div>

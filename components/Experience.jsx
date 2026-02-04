@@ -415,7 +415,7 @@ const Card_Startup = ({ mobile }) => (
         <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-900/30 via-black to-black rounded-3xl border border-indigo-500/30 relative overflow-hidden">
 
             {/* Animated Background */}
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
+            <div className="absolute inset-0 bg-neutral-900 opacity-20 brightness-100 contrast-150"></div>
 
             <div className="p-8 bg-indigo-500/10 rounded-full mb-8 animate-pulse border border-indigo-500/30 relative z-10">
                 <FaRocket className="text-5xl text-indigo-400" />
