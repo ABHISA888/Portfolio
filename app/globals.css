@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
 
 body {
   font-family: 'Outfit', sans-serif;
-  background-color: #000;
-  color: #fff;
+  @apply bg-neutral-50 text-neutral-900 dark:bg-black dark:text-white transition-colors duration-300;
 }
 
 /* Marquee animations for Hero component */
@@ -87,6 +87,21 @@ body {
   object-fit: cover;
   pointer-events: none;
 }
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
 /* Lanyard specific styles */
 .lanyard-wrapper {
   position: relative;
@@ -99,6 +114,7 @@ body {
   transform: scale(1);
   transform-origin: center;
 }
+
 .lanyard-wrapper canvas {
-    touch-action: none;
+  touch-action: none;
 }

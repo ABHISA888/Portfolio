@@ -1,6 +1,7 @@
+'use client';
 import React from "react";
 import { motion } from "framer-motion";
-import userImage from "../assets/Gemini_Generated_Image_b117rbb117rbb117.png"; // Using the user's specific asset
+const userImage = "/assets/blazer out.png"; // Using the user's specific asset
 
 const About = () => {
     return (

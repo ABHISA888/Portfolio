@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FaPaperPlane, FaGithub, FaLinkedin, FaInstagram, FaEnvelope, FaMapMarkerAlt, FaPhone } from "react-icons/fa";
@@ -41,7 +42,7 @@ const Contact = () => {
         <section
             id="contact"
             ref={containerRef}
-            className="relative py-32 bg-black overflow-hidden px-6"
+            className="relative py-32 bg-neutral-50 dark:bg-black overflow-hidden px-6 transition-colors duration-300"
         >
             {/* Dynamic Background Elements */}
             <div className="absolute inset-0 pointer-events-none opacity-50">
@@ -55,28 +56,7 @@ const Contact = () => {
                 />
             </div>
 
-            {/* Floating Particles */}
-            {[...Array(15)].map((_, i) => (
-                <motion.div
-                    key={i}
-                    initial={{
-                        opacity: Math.random() * 0.5 + 0.2,
-                        x: Math.random() * 100 + "%",
-                        y: Math.random() * 100 + "%"
-                    }}
-                    animate={{
-                        y: ["-20px", "20px"],
-                        x: ["-10px", "10px"],
-                    }}
-                    transition={{
-                        duration: Math.random() * 3 + 2,
-                        repeat: Infinity,
-                        repeatType: "reverse",
-                        ease: "easeInOut"
-                    }}
-                    className="absolute w-1 h-1 bg-white rounded-full z-0 hidden md:block"
-                />
-            ))}
+            {/* Floating Particles Removed for cleaner look */}
 
             <div className="container mx-auto max-w-6xl relative z-10">
                 <div className="flex flex-col items-center mb-20">
@@ -114,8 +94,8 @@ const Contact = () => {
                             transition={{ duration: 0.8 }}
                             className="space-y-6"
                         >
-                            <h3 className="text-3xl font-bold text-white mb-2">Get in Touch</h3>
-                            <p className="text-lg text-gray-400 max-w-md">
+                            <h3 className="text-3xl font-bold text-neutral-900 dark:text-white mb-2 transition-colors duration-300">Get in Touch</h3>
+                            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-md transition-colors duration-300">
                                 Whether you have a question or just want to say hi, I'll try my best to get back to you!
                             </p>
                         </motion.div>
@@ -124,21 +104,21 @@ const Contact = () => {
                             <ContactInfoCard
                                 icon={FaEnvelope}
                                 label="Email"
-                                value="abhiniveshs8888@gmail.com"
+                                value="abhisa8888@gmail.com"
                                 color="orange"
                                 delay={0.1}
                             />
                             <ContactInfoCard
                                 icon={FaPhone}
                                 label="Phone"
-                                value="+91 74834 85664"
+                                value="+91 63807 88243"
                                 color="purple"
                                 delay={0.2}
                             />
                             <ContactInfoCard
                                 icon={FaMapMarkerAlt}
                                 label="Location"
-                                value="Karnataka, India"
+                                value="Coimbatore, Tamilnadu , India"
                                 color="blue"
                                 delay={0.3}
                             />
@@ -165,7 +145,7 @@ const Contact = () => {
                                         rel="noreferrer"
                                         whileHover={{ scale: 1.1, y: -5 }}
                                         whileTap={{ scale: 0.9 }}
-                                        className={`w-14 h-14 bg-neutral-900 border border-white/5 rounded-2xl flex items-center justify-center text-2xl text-white transition-all duration-300 ${social.color}`}
+                                        className={`w-14 h-14 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/5 rounded-2xl flex items-center justify-center text-2xl text-neutral-900 dark:text-white transition-all duration-300 cursor-pointer shadow-sm dark:shadow-none hover:shadow-md ${social.color}`}
                                     >
                                         <social.icon />
                                     </motion.a>
@@ -182,7 +162,7 @@ const Contact = () => {
                         transition={{ duration: 0.8 }}
                         className="flex flex-col h-full"
                     >
-                        <div className="bg-neutral-900/40 backdrop-blur-2xl p-8 md:p-12 rounded-[2.5rem] border border-white/10 shadow-2xl relative overflow-hidden group">
+                        <div className="bg-white/40 dark:bg-neutral-900/40 backdrop-blur-2xl p-8 md:p-12 rounded-[2.5rem] border border-neutral-200 dark:border-white/10 shadow-2xl relative overflow-hidden group transition-colors duration-300">
                             {/* Form Glow */}
                             <div className="absolute -top-24 -right-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-colors duration-500" />
 
@@ -194,7 +174,7 @@ const Contact = () => {
                                         value={formData.name}
                                         onChange={handleChange}
                                         required
-                                        className="w-full bg-transparent border-b-2 border-white/10 py-3 text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
+                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
                                         placeholder="Name"
                                         id="name"
                                     />
@@ -213,7 +193,7 @@ const Contact = () => {
                                         value={formData.email}
                                         onChange={handleChange}
                                         required
-                                        className="w-full bg-transparent border-b-2 border-white/10 py-3 text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
+                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
                                         placeholder="Email"
                                         id="email"
                                     />
@@ -232,7 +212,7 @@ const Contact = () => {
                                         onChange={handleChange}
                                         required
                                         rows="4"
-                                        className="w-full bg-transparent border-b-2 border-white/10 py-3 text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent resize-none"
+                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent resize-none"
                                         placeholder="Message"
                                         id="message"
                                     />
@@ -250,7 +230,7 @@ const Contact = () => {
                                     disabled={isSubmitting}
                                     className={`w-full py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all relative overflow-hidden group/btn ${submitted
                                         ? "bg-green-500 text-white"
-                                        : "bg-white text-black hover:bg-orange-500 hover:text-white"
+                                        : "bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white"
                                         }`}
                                 >
                                     {isSubmitting ? (
@@ -286,7 +266,7 @@ const ContactInfoCard = ({ icon: Icon, label, value, color, delay }) => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay }}
             whileHover={{ x: 10 }}
-            className="flex items-center gap-6 p-6 rounded-3xl bg-neutral-900/40 border border-white/5 hover:border-white/10 transition-all cursor-default group"
+            className="flex items-center gap-6 p-6 rounded-3xl bg-white/40 dark:bg-neutral-900/40 border border-neutral-200 dark:border-white/5 hover:border-orange-500/30 dark:hover:border-white/10 transition-all cursor-default group shadow-sm dark:shadow-none"
         >
             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl transition-all duration-300 ${color === 'orange' ? 'bg-orange-500/10 text-orange-500 group-hover:bg-orange-500 group-hover:text-white' :
                 color === 'purple' ? 'bg-purple-500/10 text-purple-500 group-hover:bg-purple-500 group-hover:text-white' :
@@ -296,7 +276,7 @@ const ContactInfoCard = ({ icon: Icon, label, value, color, delay }) => {
             </div>
             <div>
                 <p className="text-xs text-gray-500 uppercase tracking-[0.2em] mb-1 font-bold">{label}</p>
-                <p className="text-xl font-medium text-white">{value}</p>
+                <p className="text-xl font-medium text-neutral-900 dark:text-white transition-colors duration-300">{value}</p>
             </div>
         </motion.div>
     );

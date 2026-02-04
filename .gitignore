@@ -1,4 +1,28 @@
-# Logs
+# ========================================
+# DEPENDENCIES
+# ========================================
+node_modules/
+
+# ========================================
+# NEXT.JS BUILD OUTPUT
+# ========================================
+.next/
+out/
+dist/
+dist-ssr/
+
+# ========================================
+# ENV FILES
+# ========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ========================================
+# LOG FILES
+# ========================================
 logs
 *.log
 npm-debug.log*
@@ -7,19 +31,39 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# ========================================
+# CACHE / TEMP FILES
+# ========================================
+.cache/
+.tmp/
+.turbo/
+.eslintcache
 
-# Editor directories and files
+# ========================================
+# EDITOR / OS FILES
+# ========================================
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-src/assets
+
+# ========================================
+# TEST COVERAGE
+# ========================================
+coverage/
+
+# ========================================
+# OPTIONAL: IGNORE RAW SOURCE ASSETS
+# (Use ONLY if you store assets in public/)
+# ========================================
+public/assets/
+
+# ========================================
+# MISC
+# ========================================
+*.local

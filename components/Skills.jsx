@@ -1,7 +1,9 @@
+'use client';
 import React, { useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Float, OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { useTheme } from "../context/ThemeContext"; // Import useTheme
 
 const skills = [
     "React", "Three.js", "Tailwind", "Python", "Node.js",
@@ -43,10 +45,13 @@ const Word = ({ children, position }) => {
 import { Html } from "@react-three/drei";
 
 const SkillCloud = () => {
+    const { theme } = useTheme();
+    const fogColor = theme === 'dark' ? '#000' : '#fafafa'; // neutral-50 equivalent
+
     return (
         <div className="w-full h-[400px] md:h-[600px] cursor-grab active:cursor-grabbing">
             <Canvas camera={{ position: [0, 0, 10], fov: 50 }}>
-                <fog attach="fog" args={['#000', 10, 25]} />
+                <fog attach="fog" args={[fogColor, 10, 25]} />
                 <ambientLight intensity={0.5} />
                 <pointLight position={[10, 10, 10]} />
 
@@ -77,8 +82,8 @@ const CloudWord = ({ word, index, total }) => {
         <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
             <Html position={[x, y, z]} center distanceFactor={12} zIndexRange={[100, 0]}>
                 <div
-                    className="px-3 py-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-full text-white text-sm font-bold whitespace-nowrap select-none hover:bg-orange-500 hover:scale-110 transition-all duration-300"
-                    style={{ boxShadow: '0 0 10px rgba(255,255,255,0.1)' }}
+                    className="px-3 py-1 bg-white/80 dark:bg-white/5 backdrop-blur-md border border-neutral-200 dark:border-white/10 rounded-full text-neutral-900 dark:text-white text-sm font-bold whitespace-nowrap select-none hover:bg-orange-500 hover:scale-110 transition-all duration-300 dark:hover:bg-orange-500 hover:text-white"
+                    style={{ boxShadow: '0 0 10px rgba(0,0,0,0.1)' }}
                 >
                     {word}
                 </div>
@@ -89,15 +94,15 @@ const CloudWord = ({ word, index, total }) => {
 
 const Skills = () => {
     return (
-        <section className="relative w-full py-24 bg-black overflow-hidden">
+        <section className="relative w-full py-24 bg-neutral-50 dark:bg-black transition-colors duration-300 overflow-hidden">
             <div className="container mx-auto px-6">
-                <h2 className="text-4xl md:text-6xl font-bold text-center mb-12 text-white">
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-500">
+                <h2 className="text-4xl md:text-6xl font-bold text-center mb-12 text-neutral-900 dark:text-white transition-colors duration-300">
+                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-neutral-900 to-neutral-500 dark:from-white dark:to-neutral-500">
                         Technological Universe
                     </span>
                 </h2>
 
-                <p className="text-center text-gray-400 mb-8 max-w-lg mx-auto">
+                <p className="text-center text-gray-600 dark:text-gray-400 mb-8 max-w-lg mx-auto transition-colors duration-300">
                     Explore the galaxy of tools and technologies I use to bring ideas to life. Drag to rotate.
                 </p>
             </div>
