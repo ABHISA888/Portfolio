@@ -56,7 +56,19 @@ const PortalIntro = ({ onComplete }) => {
 
                     // Impact SFX at 95%
                     if (progress >= 0.95 && !impactTriggered.current) {
-                        playSound('/assets/mixkit-movie-trailer-epic-impact-2908.wav', 0.8);
+                        // Kill ambient intro sounds
+                        if (audioRef.current) {
+                            gsap.to(audioRef.current, {
+                                volume: 0,
+                                duration: 0.5,
+                                onComplete: () => {
+                                    if (audioRef.current) audioRef.current.pause();
+                                }
+                            });
+                        }
+
+                        // Play epic impact
+                        playSound('/assets/mixkit-movie-trailer-epic-impact-2908.wav', 0.9);
                         impactTriggered.current = true;
                     }
 

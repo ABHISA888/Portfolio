@@ -24,6 +24,15 @@ const Hero = () => {
   return (
     <div ref={containerRef} className="relative w-full h-screen bg-neutral-50 dark:bg-black overflow-hidden font-sans flex items-end justify-center transition-colors duration-300">
 
+      {/* 1. Full-Screen Cinematic Lightning */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-40">
+        <Lightning
+          hue={30}
+          intensity={0.4}
+          speed={1}
+          size={1.5}
+        />
+      </div>
       {/* 2. Background Elements (Liquid Glass Feel) */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {/* Animated Glass Blobs */}
@@ -87,20 +96,6 @@ const Hero = () => {
         style={{ y: imageY, scale: imageScale }}
         className="absolute bottom-0 left-0 right-0 md:left-auto md:right-[15%] h-full md:h-[95vh] z-20 flex items-end justify-center md:block pointer-events-none"
       >
-        {/* Subtle Lightning Background for Image */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: theme === 'dark' ? 0.4 : 0.1 }}
-          className="absolute inset-0 z-0 overflow-visible"
-        >
-          <Lightning
-            hue={30}
-            intensity={0.4}
-            speed={0.3}
-            size={0.6}
-          />
-        </motion.div>
-
         <img
           src={userImage}
           alt="Abhinivesh"
