@@ -28,8 +28,19 @@ export default function Lanyard({ position = [0, 0, 30], gravity = [0, -40, 0], 
             <Canvas
                 camera={{ position: position, fov: fov }}
                 dpr={[1, 1.5]}
-                gl={{ alpha: transparent }}
-                onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
+                gl={{ alpha: transparent, powerPreference: 'high-performance' }}
+                onCreated={({ gl }) => {
+                    gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1);
+                    // Handle WebGL context loss gracefully
+                    const canvas = gl.domElement;
+                    canvas.addEventListener('webglcontextlost', (e) => {
+                        e.preventDefault();
+                        console.warn('Lanyard: WebGL context lost');
+                    });
+                    canvas.addEventListener('webglcontextrestored', () => {
+                        console.log('Lanyard: WebGL context restored');
+                    });
+                }}
             >
                 {/* <ambientLight intensity={Math.PI} /> */}
                 <Physics gravity={gravity} timeStep={1 / 60}>
@@ -81,16 +92,17 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
     }, []);
 
     // Configure ID Card Textures
+    // Note: flipY is handled automatically by useTexture for standard textures
     useEffect(() => {
         if (texFront) {
             texFront.center = new THREE.Vector2(0.5, 0.5);
             texFront.rotation = 0;
-            texFront.flipY = true; // Fix Upside Down by flipping Y
+            texFront.colorSpace = THREE.SRGBColorSpace;
         }
         if (texBack) {
             texBack.center = new THREE.Vector2(0.5, 0.5);
             texBack.rotation = 0;
-            texBack.flipY = true;
+            texBack.colorSpace = THREE.SRGBColorSpace;
         }
     }, [texFront, texBack]);
 
