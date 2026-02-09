@@ -1,21 +1,39 @@
-"use client"
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import { useSound } from '../context/SoundContext';
-import VantaClouds from './VantaClouds';
+"use client";
+import React, { useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, ContactShadows, PerspectiveCamera } from "@react-three/drei";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import PCDesk from "./PCDesk";
+import { useSound } from "../context/SoundContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function SceneController({ cameraState, lookAtState }) {
+    const { camera } = useThree();
+
+    useFrame(() => {
+        // Update Camera Position
+        camera.position.set(cameraState.current.x, cameraState.current.y, cameraState.current.z);
+
+        // Update Camera LookAt
+        camera.lookAt(lookAtState.current.x, lookAtState.current.y, lookAtState.current.z);
+        camera.updateProjectionMatrix();
+    });
+
+    return null;
+}
+
 const PortalIntro = ({ onComplete }) => {
     const containerRef = useRef(null);
-    const introRef = useRef(null);
-    const audioRef = useRef(null);
-    const impactTriggered = useRef(false);
     const { playSound } = useSound();
-    const audioStarted = useRef(false);
+    const triggerFired = useRef(false);
+
+    // Mutable state for GSAP to animate (avoiding React renders)
+    const cameraState = useRef({ x: 0, y: 150, z: 400 });
+    const lookAtState = useRef({ x: 0, y: 80, z: 0 });
+    const lightRef = useRef();
 
     useGSAP(() => {
         if (!containerRef.current) return;
@@ -24,179 +42,99 @@ const PortalIntro = ({ onComplete }) => {
             scrollTrigger: {
                 trigger: containerRef.current,
                 start: "top top",
-                end: "+=400%",
+                end: "+=400%", // Scroll distance
                 scrub: 1,
                 pin: true,
                 onUpdate: (self) => {
-                    const progress = self.progress;
-
-
-
-                    // Audio logic (starts at 50%)
-                    if (progress >= 0.5 && !audioStarted.current) {
-                        if (audioRef.current) {
-                            audioRef.current.play().catch(() => { });
-                            audioStarted.current = true;
-                        }
-                    }
-                    if (audioRef.current) {
-                        const volProgress = Math.max(0, (progress - 0.5) * 2);
-                        audioRef.current.volume = Math.min(1, volProgress);
-                    }
-
-                    // Impact SFX at 95%
-                    if (progress >= 0.95 && !impactTriggered.current) {
-                        // Kill ambient intro sounds
-                        if (audioRef.current) {
-                            gsap.to(audioRef.current, {
-                                volume: 0,
-                                duration: 0.5,
-                                onComplete: () => {
-                                    if (audioRef.current) audioRef.current.pause();
-                                }
-                            });
-                        }
-
-                        // Play epic impact
+                    // Trigger completion at very end
+                    if (self.progress > 0.99 && !triggerFired.current) {
+                        triggerFired.current = true;
                         playSound('/assets/mixkit-movie-trailer-epic-impact-2908.wav', 0.9);
-                        impactTriggered.current = true;
-                    }
-
-                    // On complete (100%)
-                    if (progress >= 0.999) {
                         onComplete();
                     }
                 }
             }
         });
 
-        // 0-30%: Text elements drift toward viewer and fade out
-        tl.to(".intro-text", {
-            z: 800,
-            opacity: 0,
-            stagger: 0.1,
-            duration: 1.5,
-            ease: "power2.in"
+        // Animate Camera Position: Zoom into the Monitor
+        // Monitor is at roughly [0.64, 92, -15]. We stop at z=20 to fill screen.
+        tl.to(cameraState.current, {
+            x: 0.639,
+            y: 92.189,
+            z: 20,
+            ease: "power2.inOut",
+            duration: 1
         }, 0);
 
-        // 70-100%: Scale entire intro container up and fade
-        tl.to(introRef.current, {
-            scale: 5,
-            opacity: 0,
-            filter: "blur(20px)",
-            duration: 2,
-            ease: "power3.inOut"
-        }, 0.7);
+        // Animate LookAt: Focus precisely on monitor center
+        tl.to(lookAtState.current, {
+            x: 0.639,
+            y: 92.189,
+            z: -15.493,
+            ease: "power2.inOut",
+            duration: 1
+        }, 0);
 
-        return () => {
-            if (ScrollTrigger.getById("intro-pin")) ScrollTrigger.getById("intro-pin").kill();
-        };
-    }, { scope: containerRef });
-
-    useEffect(() => {
-        // Hide scrollbar during intro
-        document.body.style.overflow = 'hidden';
-        return () => {
-            document.body.style.overflow = 'auto';
-        };
-    }, []);
-
-    // State for progress display
-    const [progressValue, setProgressValue] = useState(0);
-
-    useGSAP(() => {
-        if (!containerRef.current) return;
-
-        ScrollTrigger.create({
-            trigger: containerRef.current,
-            start: "top top",
-            end: "+=400%",
-            scrub: 1,
-            onUpdate: (self) => {
-                setProgressValue(Math.round(self.progress * 100));
-            }
-        });
+        // Animate Light: Increase intensity as we "enter" the portal
+        if (lightRef.current) {
+            tl.to(lightRef.current, {
+                intensity: 8,
+                distance: 50,
+                angle: 0.5,
+                ease: "power1.in",
+                duration: 1
+            }, 0);
+        }
 
     }, { scope: containerRef });
-
-    const phrases = ['IMAGINE', 'CREATE', 'IMPACT'];
 
     return (
-        <div ref={containerRef} className="relative w-full h-[400vh] overflow-hidden bg-black z-[9999]">
-            <div
-                ref={introRef}
-                className="sticky top-0 left-0 w-full h-screen flex flex-col items-center justify-center overflow-hidden"
-                style={{ perspective: '1200px' }}
-            >
+        <div ref={containerRef} className="h-[400vh] w-full bg-black relative z-[9999]">
+            <div className="sticky top-0 h-screen w-full overflow-hidden">
+                <Canvas
+                    shadows
+                    dpr={[1, 1.5]}
+                    gl={{
+                        powerPreference: 'high-performance',
+                        antialias: true,
+                    }}
+                    onCreated={({ gl }) => {
+                        // Handle WebGL context loss gracefully
+                        const canvas = gl.domElement;
+                        canvas.addEventListener('webglcontextlost', (e) => {
+                            e.preventDefault();
+                            console.warn('PortalIntro: WebGL context lost');
+                        });
+                        canvas.addEventListener('webglcontextrestored', () => {
+                            console.log('PortalIntro: WebGL context restored');
+                        });
+                    }}
+                >
+                    <PerspectiveCamera makeDefault position={[0, 150, 400]} fov={50} />
+                    <SceneController cameraState={cameraState} lookAtState={lookAtState} />
 
-                {/* Layer 0: Vanta Clouds */}
-                <div className="absolute inset-0 z-0 overflow-hidden">
-                    <VantaClouds />
+                    {/* Warm Studio Lights */}
+                    <ambientLight intensity={0.5} />
+                    <spotLight
+                        ref={lightRef}
+                        position={[100, 150, 100]}
+                        angle={0.15}
+                        penumbra={1}
+                        intensity={2}
+                        color="#ff8530"
+                        castShadow
+                    />
+
+                    <PCDesk />
+
+                    <Environment preset="city" />
+                    <ContactShadows opacity={0.4} scale={200} blur={1} far={10} resolution={256} color="#000000" />
+                </Canvas>
+
+                {/* Helper text */}
+                <div className="absolute bottom-10 left-0 w-full text-center pointer-events-none animate-pulse">
+                    <p className="text-white/50 text-sm uppercase tracking-[0.3em]">Scroll to Enter System</p>
                 </div>
-
-
-
-                {/* Layer 2: Floating Goosebump Text */}
-                <div className="relative z-20 flex flex-col items-center justify-center pointer-events-none gap-6">
-                    {phrases.map((phrase, idx) => (
-                        <motion.h1
-                            key={phrase}
-                            className="intro-text text-[8vw] font-black tracking-[0.2em] text-white/50 mix-blend-screen"
-                            initial={{ opacity: 0, scale: 0.5, z: -500 }}
-                            animate={{ opacity: 0.6, scale: 1, z: 0 }}
-                            transition={{
-                                delay: 0.5 + idx * 0.3,
-                                duration: 1.5,
-                                ease: [0.23, 1, 0.32, 1]
-                            }}
-                            style={{
-                                textShadow: '0 0 50px rgba(166, 100, 255, 0.5)',
-                            }}
-                        >
-                            {phrase}
-                        </motion.h1>
-                    ))}
-                </div>
-
-                {/* Layer 3: Foreground Dust/Smoke Overlay using SVG Filter */}
-                <div className="absolute inset-0 z-30 pointer-events-none opacity-40 mix-blend-screen">
-                    <div
-                        className="absolute inset-0 backdrop-blur-[1px]"
-                        style={{
-                            filter: 'url(#smoke-filter)',
-                            background: 'radial-gradient(circle, rgba(166,100,255,0.1) 0%, transparent 80%)'
-                        }}
-                    ></div>
-                </div>
-
-                {/* Fixed Border Glow for Portal Effect */}
-                <div className="absolute inset-0 z-40 pointer-events-none shadow-[inset_0_0_150px_rgba(166,100,255,0.3)] border-[20px] border-transparent"></div>
-
-                {/* Progress Bar & Loader */}
-                <div className="absolute bottom-10 left-0 right-0 z-50 flex flex-col items-center justify-center gap-2">
-                    <div className="w-64 h-1 bg-white/20 rounded-full overflow-hidden">
-                        <motion.div
-                            className="h-full bg-orange-500 shadow-[0_0_10px_#f97316]"
-                            style={{ width: `${progressValue}%` }}
-                        />
-                    </div>
-                    <span className="font-mono text-xs text-white/50 tracking-widest">
-                        LOADING SYSTEM... {progressValue}%
-                    </span>
-                </div>
-
-                {/* Audio Element */}
-                <audio ref={audioRef} src="/assets/storm_transition.wav" preload="auto" />
-
-                {/* SVG Filters for Smoke and Distortion */}
-                <svg className="hidden">
-                    <filter id="smoke-filter">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="2">
-                            <animate attributeName="baseFrequency" dur="20s" values="0.01;0.02;0.01" repeatCount="indefinite" />
-                        </feTurbulence>
-                        <feDisplacementMap in="SourceGraphic" scale="30" />
-                    </filter>
-                </svg>
             </div>
         </div>
     );
