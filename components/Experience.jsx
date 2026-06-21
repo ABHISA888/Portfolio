@@ -185,7 +185,7 @@ const HeaderCard = () => (
                 MY<br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">PATH</span>
             </h2>
-            <p className="text-gray-400 text-lg mb-8 leading-relaxed">
+            <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 leading-relaxed max-w-lg">
                 A curated timeline of where I've been and what I've built.
                 <br />Scroll down to explore the gallery.
             </p>
@@ -310,7 +310,7 @@ const Card_College = ({ mobile }) => {
 
     return (
         <CardBase title="University" subtitle="Kalvium x UoM" date="Present" mobile={mobile}>
-            <p className="text-gray-300 text-lg mb-6 leading-relaxed max-w-lg">
+            <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 leading-relaxed max-w-lg">
                 A Work-Integrated Learning Program. Merging academic rigor with real-world product development.
             </p>
             <div className={`relative flex-grow w-full ${mobile ? 'min-h-[350px]' : ''} flex items-center justify-center overflow-hidden rounded-3xl bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-white/5 transition-colors duration-300`}>
@@ -370,7 +370,7 @@ const Card_Hackathons = ({ mobile }) => (
 
 const Card_TechEvents = ({ mobile }) => (
     <CardBase title="Community" subtitle="Tech Events" date="Ongoing" mobile={mobile}>
-        <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+        <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 leading-relaxed max-w-lg">
             Active participant in DevFests, meetups, and conferences. Connecting with industry leaders.
         </p>
         <div className="flex-grow w-full flex items-center justify-center bg-neutral-100 dark:bg-black/20 rounded-3xl border border-neutral-200 dark:border-white/5 transition-colors duration-300">
@@ -391,7 +391,7 @@ const Card_TechEvents = ({ mobile }) => (
 
 const Card_Festivals = ({ mobile }) => (
     <CardBase title="Culture" subtitle="Festivals" date="Yearly" mobile={mobile}>
-        <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+        <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 leading-relaxed max-w-lg">
             Beyond code. Celebrating traditions and organizing massive college fests like Pongal & Tech Fests.
         </p>
         <div className="flex-grow w-full flex items-center justify-center bg-neutral-100 dark:bg-black/20 rounded-3xl border border-neutral-200 dark:border-white/5 transition-colors duration-300">
@@ -400,7 +400,7 @@ const Card_Festivals = ({ mobile }) => (
                     randomRotation
                     cardDimensions={{ width: 320, height: 240 }}
                     cards={collegeFestivals.map((src, i) => (
-                        <div key={i} className="w-full h-full bg-white p-2 shadow-2xl">
+                        <div key={i} className="w-full h-full bg-white p-2 shadow-4xl">
                             <img src={src} className="w-full h-full object-cover" alt="Fest" />
                         </div>
                     ))}
@@ -411,21 +411,25 @@ const Card_Festivals = ({ mobile }) => (
 );
 
 const Card_Startup = ({ mobile }) => (
-    <CardBase title="The Next Big Thing" subtitle="Startup" date="Upcoming" mobile={mobile}>
-        <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-900/30 via-black to-black rounded-3xl border border-indigo-500/30 relative overflow-hidden">
-
+    <CardBase title="OnetoZtechnologies" subtitle="Startup" date="currently" mobile={mobile}>
+        <a
+            href="https://www.onetoztechnologies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-900/30 via-black to-black rounded-3xl border border-indigo-500/30 relative overflow-hidden hover:border-indigo-400/50 transition-all duration-300 group cursor-pointer"
+        >
             {/* Animated Background */}
             <div className="absolute inset-0 bg-neutral-900 opacity-20 brightness-100 contrast-150"></div>
 
-            <div className="p-8 bg-indigo-500/10 rounded-full mb-8 animate-pulse border border-indigo-500/30 relative z-10">
-                <FaRocket className="text-5xl text-indigo-400" />
+            <div className="p-8 bg-indigo-500/10 rounded-full mb-8 animate-pulse border border-indigo-500/30 relative z-10 group-hover:bg-indigo-500/20 transition-all duration-300">
+                <FaRocket className="text-5xl text-indigo-400 group-hover:text-indigo-300 transition-colors" />
             </div>
 
-            <h3 className="text-3xl font-bold text-white mb-4 relative z-10">Stealth Mode On</h3>
+            <h3 className="text-3xl font-bold text-white mb-4 relative z-10 group-hover:text-indigo-200 transition-colors">OnetoZtechnologies</h3>
             <p className="text-gray-400 max-w-sm text-lg leading-relaxed relative z-10">
                 Collaborating with a brilliant team to ship a product that matters. Details dropping soon.
             </p>
-        </div>
+        </a>
     </CardBase>
 );
 

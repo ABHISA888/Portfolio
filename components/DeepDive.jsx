@@ -114,15 +114,15 @@ const DeepDive = () => {
 
                 {/* Content Overlay */}
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
-                    <motion.div style={{ opacity: section1Opacity, y: section1Y }}>
+                    <motion.div style={{ opacity: section1Opacity, y: section2Y }}>
                         <h2 className="text-6xl md:text-[10rem] font-black leading-none tracking-tighter uppercase italic
                             text-transparent bg-clip-text bg-gradient-to-b from-white/90 to-white/20 
-                            drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+                            drop-shadow-[0_20px_50px_rgba(1,1,1,0.5)]"
                         >
-                            THE<br />DEEP STACK
+                            THE<br />Progress over perfection.
                         </h2>
                         <div className="h-2 w-32 bg-orange-500 mx-auto my-6 rounded-full shadow-[0_0_20px_#f97316]" />
-                        <p className="text-orange-500 font-black text-xl tracking-[0.3em] uppercase italic">Initializing System Scan</p>
+                        <p className="text-orange-500 font-black text-xl tracking-[0.3em] uppercase italic">Infinite Possibilities</p>
                     </motion.div>
 
                     <motion.div
@@ -138,7 +138,7 @@ const DeepDive = () => {
                         </p>
                     </motion.div>
 
-                    <motion.div style={{ opacity: section3Opacity, y: section3Y }}>
+                    <motion.div style={{ opacity: section3Opacity, y: section2Y }}>
                         <h2 className="text-6xl md:text-[12rem] font-black text-white mb-4 italic tracking-tighter leading-none
                             text-transparent bg-clip-text bg-gradient-to-b from-white to-orange-500/50"
                         >

@@ -74,7 +74,7 @@ const Projects = () => {
     return (
         <section ref={containerRef} className="relative w-full py-24 bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-white overflow-hidden transition-colors duration-300">
             <div className="container mx-auto px-6">
-                <motion.div
+                {/* <motion.div
                     initial={{ opacity: 0, x: -50 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8 }}
@@ -89,7 +89,7 @@ const Projects = () => {
                     {projects.map((project, i) => (
                         <ProjectCard key={project.id} project={project} index={i} />
                     ))}
-                </div>
+                </div> */}
 
                 {/* Real-time GitHub Section */}
                 <GithubSection isMobile={isMobile} />

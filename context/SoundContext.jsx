@@ -5,23 +5,27 @@ import React, { createContext, useContext, useState, useRef, useEffect } from 'r
 const SoundContext = createContext();
 
 export const SoundProvider = ({ children }) => {
-    const [isMuted, setIsMuted] = useState(true); // Default to true until hydration
+    // Default to false (music ON) - user can toggle off manually
+    const [isMuted, setIsMuted] = useState(false);
+    const [isHydrated, setIsHydrated] = useState(false);
     const bgMusicRef = useRef(null);
     const audioInitialized = useRef(false);
+    const userHasInteracted = useRef(false);
 
+    // Hydration effect - load preference from localStorage
     useEffect(() => {
-        // Load preference from local storage
         const savedMute = localStorage.getItem('portfolio_muted');
         if (savedMute !== null) {
             setIsMuted(JSON.parse(savedMute));
-        } else {
-            setIsMuted(false);
         }
+        // If no saved preference, keep default (music ON)
+        setIsHydrated(true);
 
         // Initialize background music
         bgMusicRef.current = new Audio('/assets/bg_music.m4a');
         bgMusicRef.current.loop = true;
         bgMusicRef.current.volume = 0.4;
+        bgMusicRef.current.preload = 'auto';
 
         return () => {
             if (bgMusicRef.current) {
@@ -35,40 +39,53 @@ export const SoundProvider = ({ children }) => {
         if (!bgMusicRef.current || isMuted) return;
         const playPromise = bgMusicRef.current.play();
         if (playPromise !== undefined) {
-            playPromise.catch(() => {
-                // Auto-play failed, waiting for interaction
-            });
+            playPromise
+                .then(() => {
+                    audioInitialized.current = true;
+                })
+                .catch(() => {
+                    // Auto-play blocked by browser, will play on user interaction
+                });
         }
     };
 
+    // Handle user interaction to bypass autoplay restrictions
     useEffect(() => {
-        if (!bgMusicRef.current) return;
+        if (!isHydrated) return;
 
-        const handleInteraction = () => {
-            if (!audioInitialized.current && !isMuted) {
-                attemptPlay();
-                audioInitialized.current = true;
+        const handleFirstInteraction = () => {
+            if (!userHasInteracted.current) {
+                userHasInteracted.current = true;
+                if (!isMuted && bgMusicRef.current) {
+                    attemptPlay();
+                }
             }
         };
 
-        window.addEventListener('click', handleInteraction);
-        window.addEventListener('scroll', handleInteraction);
-        window.addEventListener('touchstart', handleInteraction);
-        window.addEventListener('keydown', handleInteraction);
+        // Add listeners for first user interaction
+        const events = ['click', 'scroll', 'touchstart', 'keydown', 'mousemove'];
+        events.forEach(event => {
+            window.addEventListener(event, handleFirstInteraction, { once: false, passive: true });
+        });
+
+        return () => {
+            events.forEach(event => {
+                window.removeEventListener(event, handleFirstInteraction);
+            });
+        };
+    }, [isHydrated, isMuted]);
+
+    // Handle mute state changes
+    useEffect(() => {
+        if (!bgMusicRef.current || !isHydrated) return;
 
         if (!isMuted) {
+            // Try to play when unmuted
             attemptPlay();
         } else {
             bgMusicRef.current.pause();
         }
-
-        return () => {
-            window.removeEventListener('click', handleInteraction);
-            window.removeEventListener('scroll', handleInteraction);
-            window.removeEventListener('touchstart', handleInteraction);
-            window.removeEventListener('keydown', handleInteraction);
-        };
-    }, [isMuted]);
+    }, [isMuted, isHydrated]);
 
     const toggleMute = () => {
         setIsMuted(prev => {
