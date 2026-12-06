@@ -1,3 +1,7 @@
+/**
+ * @deprecated Legacy 3D PC desk model detached from startup path in Issue #8.
+ * Retained temporarily pending asset cleanup approval in Issue #11.
+ */
 import React from 'react'
 import { useGLTF, Html } from '@react-three/drei'
 
@@ -56,5 +60,3 @@ export default function PCDesk(props) {
     </group>
   )
 }
-
-useGLTF.preload('/assets/pc_desk_intro.glb')
