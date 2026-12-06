@@ -8,49 +8,142 @@ import { useSound } from '../context/SoundContext';
 
 gsap.registerPlugin(useGSAP);
 
+const VIDEO_SOURCES = {
+    desktopWebm: '/assets/intro/center-stage-desktop.webm',
+    mobileWebm: '/assets/intro/center-stage-mobile.webm',
+    fallbackMp4: '/assets/intro/center-stage-fallback.mp4',
+    poster: '/assets/intro/center-stage-poster.webp',
+};
+
+// Playback milestones (in seconds) matched to the 5.28s Center Stage WebM export
+const CUE_OPEN_TIME = 0.2;
+const ZOOM_TRIGGER_TIME = 4.65;
+const MEDIA_STALL_TIMEOUT_MS = 3800;
+const PLAYBACK_WATCHDOG_MS = 7200;
+
 /**
- * Center Stage-inspired Silver Laptop Entry Sequence (Issue #8).
+ * Center Stage Video Entry Sequence (Issue #8).
  *
- * Phases:
- * - Phase A: Lightweight editorial loading microinteraction (tied to font/mount readiness)
- * - Phase B: Three-quarter Center Stage silver laptop unfolds to ~110 deg
- * - Phase C: Camera pushes smoothly toward the display screen
- * - Phase D: Screen crossfades seamlessly into the real DOM Hero underneath
+ * Uses the owner-provided Center Stage export (`welcome-2560x1440 (1).webm`
+ * prepared into VP9 desktop/mobile WebM + H.264 MP4 fallback + WebP poster).
  *
- * Approach: Custom React + CSS 3D + GSAP hardware-accelerated laptop (0 KB external
- * video/GLB overhead, dark/light theme reactive, full reduced-motion & Skip support).
+ * Storyboard:
+ * 1. Minimal branded readiness microinteraction while video buffers
+ * 2. ~5.28s real Center Stage WebM reveal playback (muted, playsInline)
+ * 3. Synchronized GSAP zoom targeted at the display screen center
+ * 4. Seamless crossfade handoff into the pre-mounted live DOM Hero
  */
 const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = true }) => {
     const rootRef = useRef(null);
-    const cameraRef = useRef(null);
-    const lidRef = useRef(null);
-    const screenContentRef = useRef(null);
-    const shadowRef = useRef(null);
+    const stageRef = useRef(null);
+    const videoRef = useRef(null);
     const skipBtnRef = useRef(null);
     const completedRef = useRef(false);
+    const zoomStartedRef = useRef(false);
+    const playbackStartedRef = useRef(false);
+    const cueFiredRef = useRef({ open: false, zoom: false, handoff: false });
+    const zoomTimelineRef = useRef(null);
 
-    const [phaseAVisible, setPhaseAVisible] = useState(true);
-    const [readiness, setReadiness] = useState(0.35);
-    const [portraitFailed, setPortraitFailed] = useState(false);
-    const [statusAnnouncement, setStatusAnnouncement] = useState('Loading portfolio introduction. Press Escape or activate Skip intro to jump straight to content.');
+    const [shouldMountVideo, setShouldMountVideo] = useState(false);
+    const [isMobileSource, setIsMobileSource] = useState(false);
+    const [videoReady, setVideoReady] = useState(false);
+    const [readiness, setReadiness] = useState(0.3);
+    const [playbackBlocked, setPlaybackBlocked] = useState(false);
+    const [statusAnnouncement, setStatusAnnouncement] = useState(
+        'Loading portfolio introduction. Press Escape or activate Skip intro to jump straight to content.'
+    );
 
     const { playIntroCue } = useSound();
 
-    const finishIntro = useCallback((reason = 'completed') => {
-        if (completedRef.current) return;
-        completedRef.current = true;
-
-        try {
-            sessionStorage.setItem('portfolio_intro_seen', '1');
-        } catch {
-            // Ignore storage errors
+    const cleanupMediaAndTimeline = useCallback(() => {
+        if (zoomTimelineRef.current) {
+            zoomTimelineRef.current.kill();
+            zoomTimelineRef.current = null;
         }
+        const video = videoRef.current;
+        if (video) {
+            try {
+                video.pause();
+            } catch {
+                // Ignore pause errors on teardown
+            }
+        }
+    }, []);
 
-        setStatusAnnouncement(reason === 'skipped' ? 'Intro skipped. Portfolio ready.' : 'Portfolio ready.');
-        onComplete?.(reason);
-    }, [onComplete]);
+    const finishIntro = useCallback(
+        (reason = 'completed') => {
+            if (completedRef.current) return;
+            completedRef.current = true;
+            cleanupMediaAndTimeline();
 
-    // Check skip conditions once client state (including ?intro=1) is resolved
+            try {
+                sessionStorage.setItem('portfolio_intro_seen', '1');
+            } catch {
+                // Ignore storage errors
+            }
+
+            setStatusAnnouncement(
+                reason === 'skipped' ? 'Intro skipped. Portfolio ready.' : 'Portfolio ready.'
+            );
+            onComplete?.(reason);
+        },
+        [cleanupMediaAndTimeline, onComplete]
+    );
+
+    // Phase 3 & 4: GSAP screen-targeted zoom -> crossfade handoff into pre-mounted live Hero
+    const { contextSafe } = useGSAP({ scope: rootRef });
+
+    const runScreenZoomHandoff = useCallback(
+        contextSafe(() => {
+            if (zoomStartedRef.current || completedRef.current) return;
+            zoomStartedRef.current = true;
+
+            if (!cueFiredRef.current.zoom) {
+                cueFiredRef.current.zoom = true;
+                playIntroCue('zoom');
+            }
+
+            if (!rootRef.current || !stageRef.current) {
+                finishIntro('completed');
+                return;
+            }
+
+            const isNarrow = window.innerWidth < 768;
+            const targetScale = isNarrow ? 1.38 : 1.09;
+
+            const tl = gsap.timeline({
+                onComplete: () => finishIntro('completed'),
+            });
+            zoomTimelineRef.current = tl;
+
+            // Zoom cleanly past the display bezels (centered at 50% 50% in the 16:9 export)
+            tl.to(stageRef.current, {
+                scale: targetScale,
+                duration: 0.62,
+                ease: 'power3.inOut',
+                transformOrigin: '50% 50%',
+            })
+                .call(() => {
+                    if (!cueFiredRef.current.handoff) {
+                        cueFiredRef.current.handoff = true;
+                        playIntroCue('handoff');
+                    }
+                }, [], '-=0.28')
+                // Crossfade into already-mounted live Hero underneath
+                .to(
+                    rootRef.current,
+                    {
+                        opacity: 0,
+                        duration: 0.42,
+                        ease: 'power2.inOut',
+                    },
+                    '-=0.3'
+                );
+        }),
+        [contextSafe, finishIntro, playIntroCue]
+    );
+
+    // Determine bypass conditions & viewport-appropriate video source before fetching media
     useEffect(() => {
         if (typeof window === 'undefined' || !isClientReady) return;
 
@@ -68,29 +161,11 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
             return;
         }
 
-        // Tie Phase A readiness to real font + hydration readiness (capped cleanly so slow fonts don't hang)
-        let active = true;
-        const capTimer = window.setTimeout(() => {
-            if (active) setReadiness(1);
-        }, 280);
-
-        if (document.fonts?.ready) {
-            document.fonts.ready.then(() => {
-                if (active) setReadiness(1);
-            }).catch(() => {
-                if (active) setReadiness(1);
-            });
-        } else {
-            setReadiness(1);
-        }
-
-        return () => {
-            active = false;
-            window.clearTimeout(capTimer);
-        };
+        setIsMobileSource(window.innerWidth < 768);
+        setShouldMountVideo(true);
     }, [isClientReady, forceReplay, finishIntro]);
 
-    // Keyboard Escape-to-skip & prevent accidental scroll while intro overlay is open
+    // Keyboard Escape, scroll lock, and tab-visibility pause/resume handling
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
@@ -98,160 +173,146 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
                 finishIntro('skipped');
             }
         };
+
+        const handleVisibilityChange = () => {
+            const video = videoRef.current;
+            if (!video || completedRef.current) return;
+            if (document.hidden) {
+                video.pause();
+            } else if (playbackStartedRef.current && !zoomStartedRef.current) {
+                video.play().catch(() => {});
+            }
+        };
+
         window.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
             document.body.style.overflow = prevOverflow;
+            cleanupMediaAndTimeline();
         };
-    }, [finishIntro]);
+    }, [finishIntro, cleanupMediaAndTimeline]);
 
-    // GSAP Phase A -> B -> C -> D timeline with responsive framing via gsap.matchMedia()
-    useGSAP(() => {
-        if (!rootRef.current || !cameraRef.current || !lidRef.current || completedRef.current) return;
+    // Stall/timeout escape so slow networks or broken decoders never trap visitors
+    useEffect(() => {
+        if (!shouldMountVideo) return;
 
-        const mm = gsap.matchMedia();
-
-        mm.add(
-            {
-                isMobile: '(max-width: 599px)',
-                isTablet: '(min-width: 600px) and (max-width: 1023px)',
-                isDesktop: '(min-width: 1024px)',
-                reduceMotion: '(prefers-reduced-motion: reduce)',
-            },
-            (context) => {
-                const { isMobile, isTablet, reduceMotion } = context.conditions;
-
-                if (reduceMotion) {
-                    finishIntro('bypassed');
-                    return;
-                }
-
-                // Responsive Center Stage camera framing (looks down from 3/4 angle onto silver deck)
-                const startRotX = isMobile ? -14 : isTablet ? -18 : -22;
-                const startRotY = isMobile ? -10 : isTablet ? -18 : -26;
-                const startScale = isMobile ? 0.9 : isTablet ? 0.95 : 1;
-                const zoomScale = isMobile ? 2.15 : isTablet ? 2.45 : 2.75;
-                const unfoldDuration = isMobile ? 0.65 : 0.85;
-                const zoomDuration = isMobile ? 0.55 : 0.72;
-
-                gsap.set(cameraRef.current, {
-                    rotateX: startRotX,
-                    rotateY: startRotY,
-                    scale: startScale,
-                    opacity: 0,
-                    y: 12,
-                });
-
-                // Closed lid (68deg folded onto deck) -> unfolds to ~110deg open (-14deg)
-                gsap.set(lidRef.current, {
-                    rotateX: 68,
-                });
-
-                gsap.set(screenContentRef.current, {
-                    opacity: 0.15,
-                });
-
-                const tl = gsap.timeline({
-                    onComplete: () => {
-                        finishIntro('completed');
-                    },
-                });
-
-                // Phase A: Brief editorial loading beat -> fade out Phase A & reveal studio laptop stage
-                tl.to({}, { duration: 0.32 })
-                    .call(() => setPhaseAVisible(false))
-                    .to(
-                        cameraRef.current,
-                        {
-                            opacity: 1,
-                            y: 0,
-                            duration: 0.42,
-                            ease: 'power2.out',
-                        },
-                        'phaseB'
-                    )
-                    // Phase B: Silver laptop lid unfolds smoothly (Center Stage "unfold" preset)
-                    .call(() => playIntroCue('open'), [], 'phaseB+=0.05')
-                    .to(
-                        lidRef.current,
-                        {
-                            rotateX: -14,
-                            duration: unfoldDuration,
-                            ease: 'power3.out',
-                        },
-                        'phaseB+=0.05'
-                    )
-                    .to(
-                        screenContentRef.current,
-                        {
-                            opacity: 1,
-                            duration: unfoldDuration * 0.75,
-                            ease: 'power2.out',
-                        },
-                        'phaseB+=0.18'
-                    )
-                    .to(
-                        shadowRef.current,
-                        {
-                            scale: 1.06,
-                            opacity: 0.45,
-                            duration: unfoldDuration,
-                            ease: 'power2.out',
-                        },
-                        'phaseB+=0.05'
-                    )
-                    // Phase C: Camera pushes smoothly toward the laptop display
-                    .call(() => playIntroCue('zoom'), [], 'phaseC')
-                    .to(
-                        cameraRef.current,
-                        {
-                            rotateX: 0,
-                            rotateY: 0,
-                            scale: zoomScale,
-                            y: isMobile ? 28 : 42,
-                            duration: zoomDuration,
-                            ease: 'power3.inOut',
-                        },
-                        'phaseC'
-                    )
-                    .to(
-                        lidRef.current,
-                        {
-                            rotateX: 0,
-                            duration: zoomDuration * 0.8,
-                            ease: 'power2.inOut',
-                        },
-                        'phaseC'
-                    )
-                    .to(
-                        shadowRef.current,
-                        {
-                            opacity: 0,
-                            duration: zoomDuration * 0.5,
-                            ease: 'power1.out',
-                        },
-                        'phaseC'
-                    )
-                    // Phase D: Seamless crossfade into the real Hero DOM underneath
-                    .call(() => playIntroCue('handoff'), [], 'phaseD')
-                    .to(
-                        rootRef.current,
-                        {
-                            opacity: 0,
-                            duration: 0.38,
-                            ease: 'power2.inOut',
-                        },
-                        'phaseD-=0.12'
-                    );
+        const stallTimer = window.setTimeout(() => {
+            if (!playbackStartedRef.current && !completedRef.current) {
+                finishIntro('timeout');
             }
-        );
+        }, MEDIA_STALL_TIMEOUT_MS);
 
-        return () => mm.revert();
-    }, { scope: rootRef, dependencies: [finishIntro, playIntroCue] });
+        const watchdogTimer = window.setTimeout(() => {
+            if (!zoomStartedRef.current && !completedRef.current) {
+                runScreenZoomHandoff();
+            }
+        }, PLAYBACK_WATCHDOG_MS);
+
+        return () => {
+            window.clearTimeout(stallTimer);
+            window.clearTimeout(watchdogTimer);
+        };
+    }, [shouldMountVideo, finishIntro, runScreenZoomHandoff]);
+
+    // Trigger muted playback safely once video element mounts
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!shouldMountVideo || !video) return;
+
+        video.muted = true;
+        video.defaultMuted = true;
+
+        const attemptPlay = () => {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    // Autoplay rejected even when muted: allow immediate manual tap or skip
+                    setPlaybackBlocked(true);
+                    setVideoReady(true);
+                    setReadiness(1);
+                });
+            }
+        };
+
+        if (video.readyState >= 2) {
+            attemptPlay();
+        } else {
+            video.addEventListener('canplay', attemptPlay, { once: true });
+        }
+
+        return () => {
+            video.removeEventListener('canplay', attemptPlay);
+        };
+    }, [shouldMountVideo]);
+
+    const handleLoadedMetadata = () => {
+        setReadiness(0.65);
+    };
+
+    const handleCanPlay = () => {
+        setReadiness(1);
+        setVideoReady(true);
+    };
+
+    const handlePlaying = () => {
+        playbackStartedRef.current = true;
+        setPlaybackBlocked(false);
+        setReadiness(1);
+        setVideoReady(true);
+    };
+
+    const handleTimeUpdate = () => {
+        const video = videoRef.current;
+        if (!video || completedRef.current) return;
+
+        const t = video.currentTime;
+
+        // Fire open cue once as the Center Stage reveal starts (never retroactively if enabled late)
+        if (t >= CUE_OPEN_TIME && !cueFiredRef.current.open) {
+            cueFiredRef.current.open = true;
+            if (t < CUE_OPEN_TIME + 0.6) {
+                playIntroCue('open');
+            }
+        }
+
+        // Trigger GSAP screen zoom right as monitor/display reaches full open framing
+        if (t >= ZOOM_TRIGGER_TIME && !zoomStartedRef.current) {
+            runScreenZoomHandoff();
+        }
+    };
+
+    const handleEnded = () => {
+        if (!zoomStartedRef.current) {
+            runScreenZoomHandoff();
+        }
+    };
+
+    const handleMediaError = () => {
+        finishIntro('error');
+    };
+
+    const handleManualPlay = () => {
+        const video = videoRef.current;
+        if (!video) {
+            finishIntro('skipped');
+            return;
+        }
+        video.muted = true;
+        video
+            .play()
+            .then(() => {
+                setPlaybackBlocked(false);
+            })
+            .catch(() => {
+                finishIntro('error');
+            });
+    };
 
     return (
         <div
@@ -259,126 +320,87 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
             role="dialog"
             aria-modal="true"
             aria-label="Portfolio introduction"
-            className="fixed inset-0 z-[9000] overflow-hidden flex items-center justify-center bg-[#F7F6F2] dark:bg-[#0B0D12] text-[#18191F] dark:text-[#F4F3F8] transition-colors duration-300"
+            className="fixed inset-0 z-[9000] overflow-hidden flex items-center justify-center bg-white text-[#18191F]"
         >
-            {/* Studio ambient radial key light matching Center Stage clean floor studio */}
-            <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#f7f6f2_58%,#eceae2_100%)] dark:bg-[radial-gradient(circle_at_50%_42%,#1b1f2b_0%,#0b0d12_62%,#06070a_100%)]"
-            />
-
-            {/* Screen-reader live region */}
+            {/* Screen-reader status announcements */}
             <div className="sr-only" aria-live="polite">
                 {statusAnnouncement}
             </div>
 
-            {/* Always-visible, accessible Skip Intro control */}
+            {/* Always-visible, accessible Skip Intro control (44px min touch target) */}
             <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-40 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
                 <button
                     ref={skipBtnRef}
                     type="button"
                     onClick={() => finishIntro('skipped')}
                     aria-label="Skip intro animation"
-                    className="min-h-[44px] min-w-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-white/90 dark:bg-[#171922]/90 text-[#18191F] dark:text-[#F4F3F8] border border-neutral-900/15 dark:border-white/15 shadow-sm hover:border-[#B7582F] dark:hover:border-[#FF9559] hover:text-[#B7582F] dark:hover:text-[#FF9559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] dark:focus-visible:ring-[#FF9559] focus-visible:ring-offset-2 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-[#18191F] text-white border border-black/15 shadow-md hover:bg-[#B7582F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer"
                 >
                     Skip intro
                 </button>
             </div>
 
-            {/* Phase A: Lightweight editorial loading microinteraction */}
-            <LoadingScreen visible={phaseAVisible} progress={readiness} label="Initializing studio" />
+            {/* Phase 1: Branded loading beat only while video buffers */}
+            <LoadingScreen
+                visible={!videoReady}
+                progress={readiness}
+                label="Preparing showcase"
+                studioLight={true}
+            />
 
-            {/* Phase B & C: Center Stage Silver Laptop Stage */}
-            <div className="intro-stage-perspective isolate relative z-10 flex flex-col items-center justify-center w-full max-w-5xl px-4 pointer-events-none select-none">
-                <div style={{ transform: 'translateZ(300px)', transformStyle: 'preserve-3d' }} className="relative z-10 flex flex-col items-center">
-                <div
-                    ref={cameraRef}
-                    className="intro-camera-rig relative z-10 flex flex-col items-center will-change-transform"
-                >
-                    {/* Display Lid Assembly (hinged at bottom edge) */}
-                    <div
-                        ref={lidRef}
-                        className="intro-laptop-lid relative w-[min(80vw,300px)] sm:w-[clamp(340px,56vw,480px)] lg:w-[clamp(440px,46vw,620px)] aspect-[16/10] rounded-t-[14px] sm:rounded-t-[18px] p-[7px] sm:p-[10px] pb-[10px] sm:pb-[13px] shadow-[0_-1px_0_rgba(255,255,255,0.6),0_18px_40px_rgba(0,0,0,0.22)] border border-neutral-400/50 dark:border-white/20"
+            {/* Phase 2 & 3: Real Center Stage Video Stage */}
+            <div
+                ref={stageRef}
+                className="relative z-10 w-full h-full flex items-center justify-center bg-white will-change-transform"
+            >
+                {shouldMountVideo && (
+                    <video
+                        ref={videoRef}
+                        className="w-full h-full max-w-full max-h-full object-contain select-none pointer-events-none"
+                        muted
+                        playsInline
+                        autoPlay
+                        preload="auto"
+                        poster={VIDEO_SOURCES.poster}
+                        aria-label="Center Stage studio portfolio reveal animation"
+                        onLoadedMetadata={handleLoadedMetadata}
+                        onCanPlay={handleCanPlay}
+                        onPlaying={handlePlaying}
+                        onTimeUpdate={handleTimeUpdate}
+                        onEnded={handleEnded}
+                        onError={handleMediaError}
                     >
-                        {/* Top webcam notch */}
-                        <div className="absolute top-[3px] sm:top-[4px] left-1/2 -translate-x-1/2 w-8 sm:w-12 h-[3px] sm:h-[4px] rounded-full bg-neutral-950/80 z-30 flex items-center justify-center">
-                            <span className="w-1 h-1 rounded-full bg-neutral-700" />
-                        </div>
+                        <source
+                            src={isMobileSource ? VIDEO_SOURCES.mobileWebm : VIDEO_SOURCES.desktopWebm}
+                            type="video/webm"
+                        />
+                        <source
+                            src={VIDEO_SOURCES.fallbackMp4}
+                            type="video/mp4"
+                            onError={handleMediaError}
+                        />
+                    </video>
+                )}
 
-                        {/* Screen Glass & Live Hero Preview */}
-                        <div className="relative w-full h-full rounded-[8px] sm:rounded-[11px] overflow-hidden bg-neutral-50 dark:bg-black border border-black/80">
-                            <div
-                                ref={screenContentRef}
-                                className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden bg-neutral-50 dark:bg-black"
-                            >
-                                {/* Subtle hero ambient blobs matching Hero.jsx */}
-                                <div className="absolute -top-6 -left-6 w-1/2 h-1/2 rounded-full bg-orange-500/15 blur-2xl" />
-                                <div className="absolute top-1/4 -right-6 w-2/5 h-2/5 rounded-full bg-purple-500/15 blur-2xl" />
-                                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:14px_14px]" />
-
-                                {/* Miniature Hero Typography */}
-                                <div className="relative z-10 flex flex-col items-center text-center px-3">
-                                    <span className="text-[clamp(1.6rem,5vw,3.75rem)] font-black uppercase tracking-tighter leading-none text-neutral-900/75 dark:text-white/75">
-                                        Abhinivesh
-                                    </span>
-                                    <div className="mt-1.5 sm:mt-2 flex items-center gap-2">
-                                        <span className="h-[2px] w-4 sm:w-8 bg-orange-500" />
-                                        <span className="text-[7px] sm:text-[10px] font-light uppercase tracking-[0.28em] text-neutral-500 dark:text-neutral-400">
-                                            Full Stack Developer
-                                        </span>
-                                        <span className="h-[2px] w-4 sm:w-8 bg-orange-500" />
-                                    </div>
-                                </div>
-
-                                {/* Miniature Portrait anchored identically to Hero.jsx */}
-                                {!portraitFailed && (
-                                    <img
-                                        src="/assets/me.png"
-                                        alt=""
-                                        onError={() => setPortraitFailed(true)}
-                                        className="absolute bottom-0 right-[12%] h-[82%] w-auto object-contain z-20 opacity-95 drop-shadow-[0_10px_20px_rgba(0,0,0,0.25)]"
-                                    />
-                                )}
-                                <div className="absolute inset-0 z-20 bg-gradient-to-t from-neutral-50 via-transparent to-transparent dark:from-black opacity-55" />
-                            </div>
-
-                            {/* Subtle studio display reflection */}
-                            <div className="absolute inset-0 z-30 pointer-events-none bg-[linear-gradient(125deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0.03)_35%,transparent_55%)]" />
-                        </div>
+                {/* Autoplay rejection fallback if browser blocks muted video play() */}
+                {playbackBlocked && (
+                    <div className="absolute inset-x-0 bottom-8 z-30 flex items-center justify-center gap-3 px-4">
+                        <button
+                            type="button"
+                            onClick={handleManualPlay}
+                            className="min-h-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest bg-[#B7582F] text-white shadow-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] cursor-pointer"
+                        >
+                            Play intro
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => finishIntro('skipped')}
+                            className="min-h-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest bg-neutral-100 text-[#18191F] border border-neutral-300 shadow-sm hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191F] cursor-pointer"
+                        >
+                            Enter portfolio
+                        </button>
                     </div>
-
-                    {/* Machined Hinge */}
-                    <div className="w-[min(74vw,278px)] sm:w-[clamp(316px,52vw,446px)] lg:w-[clamp(410px,43vw,580px)] h-[5px] sm:h-[7px] rounded-b-sm bg-gradient-to-b from-neutral-600 via-neutral-800 to-neutral-900 shadow-inner z-20" />
-
-                    {/* Anodized Silver Base Deck */}
-                    <div className="intro-laptop-base relative w-[min(86vw,324px)] sm:w-[clamp(368px,60vw,520px)] lg:w-[clamp(476px,50vw,672px)] h-[76px] sm:h-[116px] lg:h-[144px] rounded-b-[14px] sm:rounded-b-[18px] rounded-t-[4px] border border-white/60 dark:border-white/20 shadow-[0_18px_35px_rgba(0,0,0,0.28)] flex flex-col items-center justify-between px-5 sm:px-9 py-2.5 sm:py-4">
-                        {/* Subtle scissor-switch keyboard well */}
-                        <div className="w-full h-[54%] rounded-[5px] bg-neutral-900/85 border border-black/30 p-1 sm:p-1.5 grid grid-cols-12 gap-[2px] sm:gap-[3px]">
-                            {Array.from({ length: 36 }).map((_, idx) => (
-                                <span
-                                    key={idx}
-                                    className="rounded-[1.5px] bg-neutral-800/95 border-t border-white/10"
-                                />
-                            ))}
-                        </div>
-
-                        {/* Precision Glass Trackpad */}
-                        <div className="w-[34%] h-[32%] rounded-[4px] sm:rounded-[6px] bg-gradient-to-b from-neutral-300/60 to-neutral-200/40 dark:from-neutral-300/40 dark:to-neutral-400/20 border border-neutral-500/25" />
-
-                        {/* Front chamfered lip + thumb notch */}
-                        <div className="absolute -bottom-[5px] sm:-bottom-[6px] left-[2%] right-[2%] h-[5px] sm:h-[6px] rounded-b-full bg-gradient-to-b from-neutral-300 to-neutral-500 dark:from-neutral-400 dark:to-neutral-600 flex justify-center">
-                            <div className="w-12 sm:w-20 h-[3px] rounded-b-full bg-neutral-500/70" />
-                        </div>
-                    </div>
-                </div>
-                </div>
-
-                {/* Studio Floor Contact Shadow placed outside 3D preserve-3d rig to prevent plane Z-intersection */}
-                <div
-                    ref={shadowRef}
-                    aria-hidden="true"
-                    className="relative z-0 -mt-1 sm:-mt-2 w-[min(86vw,330px)] sm:w-[clamp(370px,60vw,520px)] lg:w-[clamp(480px,50vw,680px)] h-7 sm:h-10 rounded-[100%] bg-black/30 dark:bg-black/75 blur-xl opacity-35 -skew-x-12"
-                />
+                )}
             </div>
         </div>
     );
