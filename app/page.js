@@ -1,51 +1,95 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
-import Skills from '../components/Skills';
 import Projects from '../components/Projects';
-import Experience from '../components/Experience';
-import AboutPage from '../components/AboutPage';
 import Contact from '../components/Contact';
 import { Element, scroller } from 'react-scroll';
-import ParallaxHero from '../components/ParallaxHero';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SoundProvider } from '../context/SoundContext';
-import DeepDive from '../components/DeepDive';
 import Marquee from '../components/Marquee';
-import PortalIntro from '../components/PortalIntro';
-import SoundToggle from '../components/SoundToggle';
+import CenterStageIntro from '../components/CenterStageIntro';
 import PageTransition from '../components/PageTransition';
 import ModernSidebar from '../components/ModernSidebar';
-import LoadingScreen from '../components/LoadingScreen';
 
-const MainHome = () => {
+// Defer heavy below-the-fold and secondary-route bundles so Hero & entry load immediately
+const ParallaxHero = dynamic(() => import('../components/ParallaxHero'), { ssr: false });
+const Skills = dynamic(() => import('../components/Skills'), { ssr: false });
+const Experience = dynamic(() => import('../components/Experience'), { ssr: false });
+const DeepDive = dynamic(() => import('../components/DeepDive'), { ssr: false });
+const AboutPage = dynamic(() => import('../components/AboutPage'), { ssr: false });
+
+/**
+ * Mounts heavy WebGL / multi-frame children only when scrolled near the viewport
+ * (or forced via section navigation), avoiding 145+ offscreen downloads during startup.
+ */
+const NearViewport = ({ children, minHeightClass = 'min-h-[500px]', forceMount = false, paused = false }) => {
+    const hostRef = useRef(null);
+    const [shouldMount, setShouldMount] = useState(forceMount);
+
+    useEffect(() => {
+        if (forceMount) {
+            setShouldMount(true);
+            return;
+        }
+        if (paused || shouldMount || !hostRef.current) return;
+
+        if (typeof IntersectionObserver === 'undefined') {
+            setShouldMount(true);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setShouldMount(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '150px 0px' }
+        );
+
+        observer.observe(hostRef.current);
+        return () => observer.disconnect();
+    }, [forceMount, paused, shouldMount]);
+
+    return (
+        <div ref={hostRef} className={shouldMount ? '' : minHeightClass}>
+            {shouldMount ? children : null}
+        </div>
+    );
+};
+
+const MainHome = ({ forceHeavyMount = false, introActive = false }) => {
     const location = useLocation();
+    const [scrollTargetActive, setScrollTargetActive] = useState(forceHeavyMount);
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const scrollTarget = params.get('scroll');
         if (scrollTarget) {
-            // Small delay to ensure route transition and rendering are complete
-            setTimeout(() => {
+            setScrollTargetActive(true);
+            const timer = setTimeout(() => {
                 scroller.scrollTo(scrollTarget, {
                     delay: 0,
                     duration: 800,
                     smooth: 'easeInOutQuart',
                 });
-            }, 800);
+            }, 500);
+            return () => clearTimeout(timer);
         }
     }, [location]);
 
     return (
         <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 0.4 }}
         >
             <Element name="home">
                 <Hero />
@@ -53,12 +97,16 @@ const MainHome = () => {
 
             <Marquee className="relative z-40 -mt-10 mb-10" />
 
-            <ParallaxHero />
+            <NearViewport minHeightClass="min-h-[100vh]" forceMount={scrollTargetActive} paused={introActive}>
+                <ParallaxHero />
+            </NearViewport>
 
             <Marquee reverse className="relative z-40 -mt-20 mb-20" />
 
             <Element name="skills">
-                <Skills />
+                <NearViewport minHeightClass="min-h-[600px]" forceMount={scrollTargetActive} paused={introActive}>
+                    <Skills />
+                </NearViewport>
             </Element>
 
             <Element name="projects">
@@ -68,10 +116,14 @@ const MainHome = () => {
             <Marquee className="my-20" />
 
             <Element name="experience">
-                <Experience />
+                <NearViewport minHeightClass="min-h-[700px]" forceMount={scrollTargetActive} paused={introActive}>
+                    <Experience />
+                </NearViewport>
             </Element>
 
-            <DeepDive />
+            <NearViewport minHeightClass="min-h-[80vh]" forceMount={scrollTargetActive} paused={introActive}>
+                <DeepDive />
+            </NearViewport>
 
             <Element name="contact">
                 <Contact />
@@ -80,55 +132,74 @@ const MainHome = () => {
     );
 };
 
-const MainContent = ({ showIntro, setShowIntro, lenisRef }) => {
+const MainContent = ({ showIntro, onReplayIntro, lenisRef }) => {
     const location = useLocation();
+    const [forceHeavyMount, setForceHeavyMount] = useState(false);
+
+    useEffect(() => {
+        const handleForceMount = () => setForceHeavyMount(true);
+        window.addEventListener('hashchange', handleForceMount);
+        return () => window.removeEventListener('hashchange', handleForceMount);
+    }, []);
 
     return (
-        <div className="relative w-full min-h-screen bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white selection:bg-orange-500 selection:text-white transition-colors duration-300">
-            <AnimatePresence mode="wait">
-                {showIntro ? (
-                    <PortalIntro key="intro" onComplete={() => {
-                        setShowIntro(false);
-                        window.scrollTo(0, 0);
-                        if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
-                    }} />
-                ) : (
-                    <motion.div
-                        key="content"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.5 }}
+        <div
+            inert={showIntro ? '' : undefined}
+            aria-hidden={showIntro ? 'true' : undefined}
+            className="relative w-full min-h-screen overflow-x-clip bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white selection:bg-orange-500 selection:text-white transition-colors duration-300"
+        >
+            <Navbar />
+            <ModernSidebar />
+
+            <main id="main-content" tabIndex={-1} className="outline-none">
+                <PageTransition>
+                    <Routes>
+                        <Route path="/" element={<MainHome forceHeavyMount={forceHeavyMount} introActive={showIntro} />} />
+                        <Route path="/about" element={<AboutPage />} />
+                    </Routes>
+                </PageTransition>
+            </main>
+
+            {location.pathname !== '/about' && (
+                <footer className="py-8 px-6 text-center text-gray-500 text-sm bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 transition-colors duration-300 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <p>© {new Date().getFullYear()} Abhinivesh. All rights reserved.</p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+                            onReplayIntro();
+                        }}
+                        className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-300 hover:text-orange-500 dark:hover:text-orange-400 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded px-2 py-1 cursor-pointer"
                     >
-                        <Navbar />
-                        <ModernSidebar />
-
-                        <PageTransition>
-                            <Routes>
-                                <Route path="/" element={<MainHome />} />
-                                <Route path="/about" element={<AboutPage />} />
-                            </Routes>
-                        </PageTransition>
-
-                        {location.pathname !== '/about' && (
-                            <footer className="py-8 text-center text-gray-500 text-sm bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-800 transition-colors duration-300">
-                                <p>© {new Date().getFullYear()} Abhinivesh. All rights reserved.</p>
-                            </footer>
-                        )}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        Replay entry
+                    </button>
+                </footer>
+            )}
         </div>
     );
 };
 
 export default function Home() {
     const [mounted, setMounted] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
     const [showIntro, setShowIntro] = useState(true);
+    const [forceReplay, setForceReplay] = useState(false);
+    const [introInstanceKey, setIntroInstanceKey] = useState(0);
     const lenisRef = useRef(null);
 
     useEffect(() => {
         setMounted(true);
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('intro') === '1') {
+            setForceReplay(true);
+            setShowIntro(true);
+        }
+
+        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+            return undefined;
+        }
 
         const lenis = new Lenis({
             lerp: 0.05,
@@ -139,40 +210,66 @@ export default function Home() {
         });
 
         lenisRef.current = lenis;
+        let rafId = 0;
 
         function raf(time) {
             lenis.raf(time);
-            requestAnimationFrame(raf);
+            rafId = requestAnimationFrame(raf);
         }
 
-        requestAnimationFrame(raf);
+        rafId = requestAnimationFrame(raf);
 
         return () => {
+            cancelAnimationFrame(rafId);
             lenis.destroy();
+            lenisRef.current = null;
         };
+    }, []);
+
+    const handleIntroComplete = useCallback(() => {
+        setShowIntro(false);
+        setForceReplay(false);
+
+        requestAnimationFrame(() => {
+            const mainEl = document.getElementById('main-content');
+            if (mainEl) {
+                mainEl.focus({ preventScroll: true });
+            }
+        });
+    }, []);
+
+    const handleReplayIntro = useCallback(() => {
+        setForceReplay(true);
+        setIntroInstanceKey((k) => k + 1);
+        setShowIntro(true);
     }, []);
 
     return (
         <ThemeProvider>
             <SoundProvider>
                 {!mounted ? (
-                    <div className="min-h-screen bg-black" />
+                    <div className="relative w-full min-h-screen overflow-x-clip bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white">
+                        <main id="main-content" tabIndex={-1} className="outline-none">
+                            <Hero />
+                        </main>
+                    </div>
                 ) : (
-                    <>
-                        <Router>
-                            <MainContent
-                                showIntro={showIntro}
-                                setShowIntro={setShowIntro}
-                                lenisRef={lenisRef}
-                            />
-                        </Router>
+                    <Router>
+                        <MainContent
+                            showIntro={showIntro}
+                            onReplayIntro={handleReplayIntro}
+                            lenisRef={lenisRef}
+                        />
+                    </Router>
+                )}
 
-                        <AnimatePresence>
-                            {isLoading && (
-                                <LoadingScreen key="loader" onEnter={() => setIsLoading(false)} />
-                            )}
-                        </AnimatePresence>
-                    </>
+                {showIntro && (
+                    <CenterStageIntro
+                        key={introInstanceKey}
+                        isClientReady={mounted}
+                        forceReplay={forceReplay}
+                        onComplete={handleIntroComplete}
+                    />
                 )}
             </SoundProvider>
         </ThemeProvider>
