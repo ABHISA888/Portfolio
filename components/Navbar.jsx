@@ -141,13 +141,14 @@ const Navbar = () => {
                     <ThemeToggle />
 
                     <button
-                        onClick={() => {
-                            playClick();
-                            toggleMute();
-                        }}
-                        className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all backdrop-blur-md"
+                        type="button"
+                        onClick={toggleMute}
+                        aria-pressed={!isMuted}
+                        aria-label={isMuted ? 'Enable sound effects' : 'Mute sound effects'}
+                        title={isMuted ? 'Sound off' : 'Sound on'}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white transition-all backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] focus-visible:ring-offset-2 focus-visible:ring-offset-black cursor-pointer"
                     >
-                        {!isMuted ? <FaVolumeUp size={14} /> : <FaVolumeMute size={14} />}
+                        {!isMuted ? <FaVolumeUp size={15} aria-hidden="true" /> : <FaVolumeMute size={15} aria-hidden="true" />}
                     </button>
 
                     <a
@@ -177,13 +178,16 @@ const Navbar = () => {
                     >
                         {/* Mobile Sound Toggle */}
                         <button
-                            onClick={() => {
-                                playClick();
-                                toggleMute();
-                            }}
-                            className="w-16 h-16 flex items-center justify-center rounded-full bg-white/10 border border-white/20 text-white mb-4 animate-bounce"
+                            type="button"
+                            onClick={toggleMute}
+                            aria-pressed={!isMuted}
+                            aria-label={isMuted ? 'Enable sound effects' : 'Mute sound effects'}
+                            className="min-w-[44px] min-h-[44px] px-5 py-3 flex items-center justify-center gap-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-colors cursor-pointer"
                         >
-                            {!isMuted ? <FaVolumeUp size={24} /> : <FaVolumeMute size={24} />}
+                            {!isMuted ? <FaVolumeUp size={20} aria-hidden="true" /> : <FaVolumeMute size={20} aria-hidden="true" />}
+                            <span className="text-xs font-bold uppercase tracking-widest">
+                                {!isMuted ? 'Sound on' : 'Sound off'}
+                            </span>
                         </button>
                         {["Home", "Skills", "Projects", "Experience", "About", "Contact"].map((item) => (
                             <div key={item} className="overflow-hidden">

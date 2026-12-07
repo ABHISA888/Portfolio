@@ -53,7 +53,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
         'Loading portfolio introduction. Press Escape or activate Skip intro to jump straight to content.'
     );
 
-    const { playIntroCue } = useSound();
+    const { isMuted, toggleMute, playIntroCue, stopIntroCues } = useSound();
 
     const cleanupMediaAndTimeline = useCallback(() => {
         if (zoomTimelineRef.current) {
@@ -74,6 +74,9 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
         (reason = 'completed') => {
             if (completedRef.current) return;
             completedRef.current = true;
+            if (reason === 'skipped' || reason === 'error') {
+                stopIntroCues();
+            }
             cleanupMediaAndTimeline();
 
             try {
@@ -87,7 +90,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
             );
             onComplete?.(reason);
         },
-        [cleanupMediaAndTimeline, onComplete]
+        [cleanupMediaAndTimeline, onComplete, stopIntroCues]
     );
 
     // Phase 3 & 4: GSAP screen-targeted zoom -> crossfade handoff into pre-mounted live Hero
@@ -327,6 +330,51 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
                 {statusAnnouncement}
             </div>
 
+            {/* Always-visible, accessible sound opt-in toggle (44px min touch target, top-left) */}
+            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-40 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]">
+                <button
+                    type="button"
+                    onClick={() => {
+                        const nextEnabled = isMuted;
+                        toggleMute();
+                        setStatusAnnouncement(
+                            nextEnabled
+                                ? 'Intro sound effects enabled.'
+                                : 'Intro sound effects muted.'
+                        );
+                    }}
+                    aria-pressed={!isMuted}
+                    aria-label={isMuted ? 'Enable intro sound effects' : 'Mute intro sound effects'}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] bg-white/95 text-[#18191F] border border-black/15 shadow-sm backdrop-blur-md hover:bg-[#18191F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer"
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        {!isMuted ? (
+                            <>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                            </>
+                        ) : (
+                            <>
+                                <line x1="22" y1="9" x2="16" y2="15" />
+                                <line x1="16" y1="9" x2="22" y2="15" />
+                            </>
+                        )}
+                    </svg>
+                    <span>{isMuted ? 'Sound off' : 'Sound on'}</span>
+                </button>
+            </div>
+
             {/* Always-visible, accessible Skip Intro control (44px min touch target) */}
             <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-40 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
                 <button
@@ -334,7 +382,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
                     type="button"
                     onClick={() => finishIntro('skipped')}
                     aria-label="Skip intro animation"
-                    className="min-h-[44px] min-w-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-[#18191F] text-white border border-black/15 shadow-md hover:bg-[#B7582F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] px-4 sm:px-5 py-2.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] bg-[#18191F] text-white border border-black/15 shadow-md hover:bg-[#B7582F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B7582F] focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer"
                 >
                     Skip intro
                 </button>
