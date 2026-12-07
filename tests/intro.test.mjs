@@ -14,6 +14,13 @@ test('app/page.js detaches legacy PortalIntro and PCDesk from startup', () => {
     assert.match(pageSrc, /CenterStageIntro/, 'app/page.js should use CenterStageIntro');
     assert.match(pageSrc, /cancelAnimationFrame\(/, 'app/page.js should clean up Lenis requestAnimationFrame');
     assert.match(pageSrc, /id="main-content"/, 'app/page.js should expose main-content focus target');
+    assert.match(pageSrc, /inert=\{Boolean\(showIntro\)\}/, 'app/page.js must pass boolean inert prop for React 19');
+    assert.equal(pageSrc.includes("inert={showIntro ? ''"), false, 'app/page.js must not pass empty string to inert');
+});
+
+test('app/layout.js sets non-static positioning on root html scroll container', () => {
+    const layoutSrc = read('app/layout.js');
+    assert.match(layoutSrc, /<html[^>]*className="[^"]*\brelative\b[^"]*"/, 'html root scroll container must have position: relative for Motion useScroll');
 });
 
 test('PCDesk.jsx no longer eagerly preloads 24 MB GLB at module evaluation', () => {

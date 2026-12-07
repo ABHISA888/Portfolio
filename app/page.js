@@ -144,8 +144,8 @@ const MainContent = ({ showIntro, onReplayIntro, lenisRef }) => {
 
     return (
         <div
-            inert={showIntro ? '' : undefined}
-            aria-hidden={showIntro ? 'true' : undefined}
+            inert={Boolean(showIntro)}
+            aria-hidden={showIntro || undefined}
             className="relative w-full min-h-screen overflow-x-clip bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white selection:bg-orange-500 selection:text-white transition-colors duration-300"
         >
             <Navbar />
@@ -248,7 +248,11 @@ export default function Home() {
         <ThemeProvider>
             <SoundProvider>
                 {!mounted ? (
-                    <div className="relative w-full min-h-screen overflow-x-clip bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white">
+                    <div
+                        inert={Boolean(showIntro)}
+                        aria-hidden={showIntro || undefined}
+                        className="relative w-full min-h-screen overflow-x-clip bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white"
+                    >
                         <main id="main-content" tabIndex={-1} className="outline-none">
                             <Hero />
                         </main>
