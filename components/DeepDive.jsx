@@ -142,7 +142,7 @@ const DeepDive = () => {
                         <h2 className="text-6xl md:text-[12rem] font-black text-white mb-4 italic tracking-tighter leading-none
                             text-transparent bg-clip-text bg-gradient-to-b from-white to-orange-500/50"
                         >
-                            LET'S<br />BUILD
+                            LET&apos;S<br />BUILD
                         </h2>
                         <div className="h-2 w-48 bg-orange-500 mx-auto my-6 rounded-full shadow-[0_0_30px_#f97316]" />
                         <p className="text-orange-500 font-black text-xl tracking-[0.3em] uppercase italic animate-pulse">System Ready for Deployment</p>

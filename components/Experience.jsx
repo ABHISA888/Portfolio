@@ -186,7 +186,7 @@ const HeaderCard = () => (
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">PATH</span>
             </h2>
             <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 leading-relaxed max-w-lg">
-                A curated timeline of where I've been and what I've built.
+                A curated timeline of where I&apos;ve been and what I&apos;ve built.
                 <br />Scroll down to explore the gallery.
             </p>
             <RouterLink

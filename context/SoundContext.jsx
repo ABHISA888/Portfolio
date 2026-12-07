@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 
 const SoundContext = createContext();
 
@@ -64,10 +64,37 @@ function stopAudioElement(audio) {
     }
 }
 
+const SOUND_PREF_EVENT = 'portfolio-sound-preference-change';
+
+function subscribeSoundPreference(callback) {
+    if (typeof window === 'undefined') return () => {};
+    window.addEventListener('storage', callback);
+    window.addEventListener(SOUND_PREF_EVENT, callback);
+    return () => {
+        window.removeEventListener('storage', callback);
+        window.removeEventListener(SOUND_PREF_EVENT, callback);
+    };
+}
+
+function getSavedMutedSnapshot() {
+    if (typeof window === 'undefined') return true;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true;
+    try {
+        return window.localStorage.getItem(SOUND_PREFERENCE_KEY) !== 'false';
+    } catch {
+        return true;
+    }
+}
+
 export const SoundProvider = ({ children }) => {
     // Silent by default: zero audio requests or playback before explicit user opt-in.
-    const [isMuted, setIsMuted] = useState(true);
-    const [hasOptedIn, setHasOptedIn] = useState(false);
+    const savedMuted = useSyncExternalStore(subscribeSoundPreference, getSavedMutedSnapshot, () => true);
+    const [hasSessionOverride, setHasSessionOverride] = useState(false);
+    const [sessionMuted, setSessionMuted] = useState(true);
+    const [hasOptedInState, setHasOptedInState] = useState(false);
+
+    const isMuted = hasSessionOverride ? sessionMuted : savedMuted;
+    const hasOptedIn = hasOptedInState || !savedMuted;
 
     const isMutedRef = useRef(true);
     const hasOptedInRef = useRef(false);
@@ -113,23 +140,11 @@ export const SoundProvider = ({ children }) => {
         }
     }, []);
 
-    // Restore saved mute preference after hydration without preloading or autoplaying before gesture
+    // Keep mutable refs synchronized with effective sound state for stable async callbacks
     useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) return;
-        try {
-            const saved = window.localStorage.getItem(SOUND_PREFERENCE_KEY);
-            if (saved === 'false') {
-                isMutedRef.current = false;
-                hasOptedInRef.current = true;
-                setIsMuted(false);
-                setHasOptedIn(true);
-            }
-        } catch {
-            // Storage unavailable (e.g., private browsing restriction)
-        }
-    }, []);
+        isMutedRef.current = isMuted;
+        hasOptedInRef.current = hasOptedIn;
+    }, [isMuted, hasOptedIn]);
 
     // If user previously opted in, unlock audio on their first interaction in this document
     useEffect(() => {
@@ -189,20 +204,22 @@ export const SoundProvider = ({ children }) => {
             if (fromUserGesture && !nextMuted) {
                 hasGestureRef.current = true;
                 hasOptedInRef.current = true;
-                setHasOptedIn(true);
+                setHasOptedInState(true);
                 prepareIntroCues();
             }
             if (nextMuted) {
                 stopAllAudio();
             }
             isMutedRef.current = nextMuted;
-            setIsMuted(nextMuted);
+            setHasSessionOverride(true);
+            setSessionMuted(nextMuted);
             if (typeof window !== 'undefined') {
                 try {
                     window.localStorage.setItem(SOUND_PREFERENCE_KEY, String(nextMuted));
                 } catch {
                     // Ignore storage failures
                 }
+                window.dispatchEvent(new Event(SOUND_PREF_EVENT));
             }
         },
         [prepareIntroCues, stopAllAudio]

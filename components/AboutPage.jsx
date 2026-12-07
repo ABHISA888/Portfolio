@@ -315,7 +315,7 @@ const AboutPage = () => {
                                     <div className="absolute bottom-8 right-8 border-b-2 border-r-2 border-orange-500 w-12 h-12 rounded-br-xl opacity-50" />
 
                                     <div className="absolute top-20 left-10 text-[8px] font-mono text-orange-400 leading-tight pointer-events-none drop-shadow-md">
-                                        SCAN_SEQ_00{Math.floor(Math.random() * 999)}<br />
+                                        SCAN_SEQ_00{String((level * 149 + xp * 7) % 1000).padStart(3, '0')}<br />
                                         FACIAL_RECOG_STABLE<br />
                                         COORD_0.23_Z_99.1
                                     </div>
@@ -334,7 +334,7 @@ const AboutPage = () => {
                         <div className={`space-y-6 text-xl md:text-2xl font-light leading-relaxed italic transition-colors duration-500
                             ${gamify ? '!text-gray-100' : 'text-gray-700 dark:text-gray-300'}`}>
                             <p>
-                                I'm a passionate developer who believes in the power of <span className={`${gamify ? '!text-white font-black drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]' : 'text-neutral-900 dark:text-white font-black'}`}>beautiful, functional design.</span>
+                                I&apos;m a passionate developer who believes in the power of <span className={`${gamify ? '!text-white font-black drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]' : 'text-neutral-900 dark:text-white font-black'}`}>beautiful, functional design.</span>
                             </p>
                             <p>
                                 My work combines <span className="text-orange-500 font-bold">technical expertise</span> with artistic vision to create digital experiences that are both stunning and user-friendly.

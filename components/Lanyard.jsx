@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable react/no-unknown-property */
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Canvas, extend, useFrame } from '@react-three/fiber';
 import { useTexture, Environment, Lightformer } from '@react-three/drei';
@@ -64,10 +63,9 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
     // Load Textures
     const [texFront, texBack] = useTexture([idFront, idBack]);
 
-    // Dynamic Canvas Texture for Marquee Strap
-    const [strapTexture, setStrapTexture] = useState(null);
-
-    useEffect(() => {
+    // Dynamic Canvas Texture for Marquee Strap (owned and disposed by this component)
+    const strapTexture = useMemo(() => {
+        if (typeof document === 'undefined') return null;
         const canvas = document.createElement('canvas');
         canvas.width = 1024;
         canvas.height = 64;
@@ -88,23 +86,35 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(4, 1);
-        setStrapTexture(tex);
+        return tex;
     }, []);
 
-    // Configure ID Card Textures
-    // Note: flipY is handled automatically by useTexture for standard textures
-    useEffect(() => {
-        if (texFront) {
-            texFront.center = new THREE.Vector2(0.5, 0.5);
-            texFront.rotation = 0;
-            texFront.colorSpace = THREE.SRGBColorSpace;
-        }
-        if (texBack) {
-            texBack.center = new THREE.Vector2(0.5, 0.5);
-            texBack.rotation = 0;
-            texBack.colorSpace = THREE.SRGBColorSpace;
-        }
+    // Configure ID Card Textures on cloned instances so shared cached hook textures remain immutable.
+    const [configuredFront, configuredBack] = useMemo(() => {
+        const configureTexture = (sourceTex) => {
+            if (!sourceTex) return null;
+            const cloned = sourceTex.clone();
+            cloned.center.set(0.5, 0.5);
+            cloned.rotation = 0;
+            cloned.colorSpace = THREE.SRGBColorSpace;
+            cloned.needsUpdate = true;
+            return cloned;
+        };
+        return [configureTexture(texFront), configureTexture(texBack)];
     }, [texFront, texBack]);
+
+    useEffect(() => {
+        return () => {
+            configuredFront?.dispose();
+            configuredBack?.dispose();
+        };
+    }, [configuredFront, configuredBack]);
+
+    useEffect(() => {
+        return () => {
+            strapTexture?.dispose();
+        };
+    }, [strapTexture]);
 
     const [curve] = useState(() => new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]));
     const [dragged, drag] = useState(false);
@@ -219,13 +229,13 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
                         {/* Front Image */}
                         <mesh position={[0, 0, 0.022]}>
                             <planeGeometry args={[0.9, 1.4]} />
-                            <meshStandardMaterial map={texFront} transparent />
+                            <meshStandardMaterial map={configuredFront} transparent />
                         </mesh>
 
                         {/* Back Image */}
                         <mesh position={[0, 0, -0.022]} rotation={[0, Math.PI, 0]}>
                             <planeGeometry args={[0.9, 1.4]} />
-                            <meshStandardMaterial map={texBack} transparent />
+                            <meshStandardMaterial map={configuredBack} transparent />
                         </mesh>
 
                         {/* Clip */}

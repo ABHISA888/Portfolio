@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
@@ -24,30 +24,30 @@ const Experience = dynamic(() => import('../components/Experience'), { ssr: fals
 const DeepDive = dynamic(() => import('../components/DeepDive'), { ssr: false });
 const AboutPage = dynamic(() => import('../components/AboutPage'), { ssr: false });
 
+const emptySubscribe = () => () => {};
+const useIsHydrated = () => useSyncExternalStore(emptySubscribe, () => true, () => false);
+
 /**
  * Mounts heavy WebGL / multi-frame children only when scrolled near the viewport
  * (or forced via section navigation), avoiding 145+ offscreen downloads during startup.
  */
 const NearViewport = ({ children, minHeightClass = 'min-h-[500px]', forceMount = false, paused = false }) => {
     const hostRef = useRef(null);
-    const [shouldMount, setShouldMount] = useState(forceMount);
+    const [intersected, setIntersected] = useState(false);
+    const shouldMount = forceMount || intersected;
 
     useEffect(() => {
-        if (forceMount) {
-            setShouldMount(true);
-            return;
-        }
         if (paused || shouldMount || !hostRef.current) return;
 
         if (typeof IntersectionObserver === 'undefined') {
-            setShouldMount(true);
-            return;
+            const rafId = requestAnimationFrame(() => setIntersected(true));
+            return () => cancelAnimationFrame(rafId);
         }
 
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) {
-                    setShouldMount(true);
+                    setIntersected(true);
                     observer.disconnect();
                 }
             },
@@ -56,7 +56,7 @@ const NearViewport = ({ children, minHeightClass = 'min-h-[500px]', forceMount =
 
         observer.observe(hostRef.current);
         return () => observer.disconnect();
-    }, [forceMount, paused, shouldMount]);
+    }, [paused, shouldMount]);
 
     return (
         <div ref={hostRef} className={shouldMount ? '' : minHeightClass}>
@@ -67,13 +67,11 @@ const NearViewport = ({ children, minHeightClass = 'min-h-[500px]', forceMount =
 
 const MainHome = ({ forceHeavyMount = false, introActive = false }) => {
     const location = useLocation();
-    const [scrollTargetActive, setScrollTargetActive] = useState(forceHeavyMount);
+    const scrollTarget = new URLSearchParams(location.search).get('scroll');
+    const scrollTargetActive = forceHeavyMount || Boolean(scrollTarget);
 
     useEffect(() => {
-        const params = new URLSearchParams(location.search);
-        const scrollTarget = params.get('scroll');
         if (scrollTarget) {
-            setScrollTargetActive(true);
             const timer = setTimeout(() => {
                 scroller.scrollTo(scrollTarget, {
                     delay: 0,
@@ -83,7 +81,7 @@ const MainHome = ({ forceHeavyMount = false, introActive = false }) => {
             }, 500);
             return () => clearTimeout(timer);
         }
-    }, [location]);
+    }, [scrollTarget]);
 
     return (
         <motion.div
@@ -181,21 +179,19 @@ const MainContent = ({ showIntro, onReplayIntro, lenisRef }) => {
 };
 
 export default function Home() {
-    const [mounted, setMounted] = useState(false);
-    const [showIntro, setShowIntro] = useState(true);
-    const [forceReplay, setForceReplay] = useState(false);
+    const mounted = useIsHydrated();
+    const [introOpen, setIntroOpen] = useState(true);
+    const [replayRequested, setReplayRequested] = useState(false);
+    const [introQueryConsumed, setIntroQueryConsumed] = useState(false);
     const [introInstanceKey, setIntroInstanceKey] = useState(0);
     const lenisRef = useRef(null);
 
+    const hasIntroQuery =
+        mounted && !introQueryConsumed && new URLSearchParams(window.location.search).get('intro') === '1';
+    const showIntro = introOpen || hasIntroQuery;
+    const forceReplay = replayRequested || hasIntroQuery;
+
     useEffect(() => {
-        setMounted(true);
-
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('intro') === '1') {
-            setForceReplay(true);
-            setShowIntro(true);
-        }
-
         const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) {
             return undefined;
@@ -227,8 +223,9 @@ export default function Home() {
     }, []);
 
     const handleIntroComplete = useCallback(() => {
-        setShowIntro(false);
-        setForceReplay(false);
+        setIntroOpen(false);
+        setReplayRequested(false);
+        setIntroQueryConsumed(true);
 
         requestAnimationFrame(() => {
             const mainEl = document.getElementById('main-content');
@@ -239,9 +236,9 @@ export default function Home() {
     }, []);
 
     const handleReplayIntro = useCallback(() => {
-        setForceReplay(true);
+        setReplayRequested(true);
         setIntroInstanceKey((k) => k + 1);
-        setShowIntro(true);
+        setIntroOpen(true);
     }, []);
 
     return (

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import LoadingScreen from './LoadingScreen';
@@ -44,8 +44,24 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
     const cueFiredRef = useRef({ open: false, zoom: false, handoff: false });
     const zoomTimelineRef = useRef(null);
 
-    const [shouldMountVideo, setShouldMountVideo] = useState(false);
-    const [isMobileSource, setIsMobileSource] = useState(false);
+    const { shouldBypass, isMobileSource } = useMemo(() => {
+        if (typeof window === 'undefined' || !isClientReady) {
+            return { shouldBypass: false, isMobileSource: false };
+        }
+        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const saveData = Boolean(navigator.connection?.saveData);
+        let seenThisSession = false;
+        try {
+            seenThisSession = sessionStorage.getItem('portfolio_intro_seen') === '1';
+        } catch {
+            seenThisSession = false;
+        }
+        return {
+            shouldBypass: Boolean(prefersReduced || saveData || (!forceReplay && seenThisSession)),
+            isMobileSource: window.innerWidth < 768,
+        };
+    }, [isClientReady, forceReplay]);
+    const shouldMountVideo = isClientReady && !shouldBypass;
     const [videoReady, setVideoReady] = useState(false);
     const [readiness, setReadiness] = useState(0.3);
     const [playbackBlocked, setPlaybackBlocked] = useState(false);
@@ -96,7 +112,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
     // Phase 3 & 4: GSAP screen-targeted zoom -> crossfade handoff into pre-mounted live Hero
     const { contextSafe } = useGSAP({ scope: rootRef });
 
-    const runScreenZoomHandoff = useCallback(
+    const runScreenZoomHandoff = useCallback(() => {
         contextSafe(() => {
             if (zoomStartedRef.current || completedRef.current) return;
             zoomStartedRef.current = true;
@@ -142,31 +158,15 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
                     },
                     '-=0.3'
                 );
-        }),
-        [contextSafe, finishIntro, playIntroCue]
-    );
+        })();
+    }, [contextSafe, finishIntro, playIntroCue]);
 
-    // Determine bypass conditions & viewport-appropriate video source before fetching media
+    // Complete immediately without mounting video when reduced motion, Data Saver, or repeat visit applies
     useEffect(() => {
-        if (typeof window === 'undefined' || !isClientReady) return;
-
-        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const saveData = Boolean(navigator.connection?.saveData);
-        let seenThisSession = false;
-        try {
-            seenThisSession = sessionStorage.getItem('portfolio_intro_seen') === '1';
-        } catch {
-            seenThisSession = false;
-        }
-
-        if (prefersReduced || saveData || (!forceReplay && seenThisSession)) {
-            finishIntro('bypassed');
-            return;
-        }
-
-        setIsMobileSource(window.innerWidth < 768);
-        setShouldMountVideo(true);
-    }, [isClientReady, forceReplay, finishIntro]);
+        if (!shouldBypass) return;
+        const rafId = requestAnimationFrame(() => finishIntro('bypassed'));
+        return () => cancelAnimationFrame(rafId);
+    }, [shouldBypass, finishIntro]);
 
     // Keyboard Escape, scroll lock, and tab-visibility pause/resume handling
     useEffect(() => {

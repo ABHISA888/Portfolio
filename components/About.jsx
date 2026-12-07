@@ -57,12 +57,12 @@ const About = () => {
                         </h2>
 
                         <p className="text-gray-300 text-lg leading-relaxed">
-                            I'm a passionate developer who believes in the power of interactive design.
+                            I&apos;m a passionate developer who believes in the power of interactive design.
                             My journey started with a curiosity for how things work on the web, and has
                             evolved into a career building immersive digital experiences.
                             <br /><br />
-                            When I'm NOT coding, you'll find me at hackathons, exploring new AI tools,
-                            or gaming. I'm always open to discussing new projects and ideas.
+                            When I&apos;m NOT coding, you&apos;ll find me at hackathons, exploring new AI tools,
+                            or gaming. I&apos;m always open to discussing new projects and ideas.
                         </p>
 
                         <div className="flex flex-wrap gap-4 pt-4">
