@@ -56,9 +56,8 @@ test('CenterStageIntro.jsx uses real Center Stage video assets with fallbacks an
     assert.match(introSrc, /cueFiredRef/, 'Audio cues must not fire repeatedly or retroactively');
 });
 
-test('Optimized intro video assets and source master exist on disk', () => {
+test('Optimized production intro video assets exist on disk', () => {
     const required = [
-        'public/assets/welcome-2560x1440 (1).webm',
         'public/assets/intro/center-stage-desktop.webm',
         'public/assets/intro/center-stage-mobile.webm',
         'public/assets/intro/center-stage-fallback.mp4',
