@@ -118,3 +118,11 @@ body {
 .lanyard-wrapper canvas {
   touch-action: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee2,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}

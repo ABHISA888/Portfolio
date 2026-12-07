@@ -1,3 +1,7 @@
+/**
+ * @deprecated Legacy 400vh GLB portal intro detached from startup path in Issue #8.
+ * Replaced by CenterStageIntro.jsx; kept temporarily pending asset removal approval.
+ */
 "use client";
 import React, { useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
