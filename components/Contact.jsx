@@ -74,7 +74,7 @@ const Contact = () => {
                         viewport={{ once: true }}
                         className="text-6xl md:text-8xl font-black mb-6 tracking-tighter text-center"
                     >
-                        LET'S <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">CONNECT</span>
+                        LET&apos;S <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">CONNECT</span>
                     </motion.h2>
                     <motion.div
                         initial={{ width: 0 }}
@@ -96,7 +96,7 @@ const Contact = () => {
                         >
                             <h3 className="text-3xl font-bold text-neutral-900 dark:text-white mb-2 transition-colors duration-300">Get in Touch</h3>
                             <p className="text-lg text-gray-600 dark:text-gray-400 max-w-md transition-colors duration-300">
-                                Whether you have a question or just want to say hi, I'll try my best to get back to you!
+                                Whether you have a question or just want to say hi, I&apos;ll try my best to get back to you!
                             </p>
                         </motion.div>
 
