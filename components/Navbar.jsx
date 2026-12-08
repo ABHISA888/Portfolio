@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 import { Link as ScrollLink, scroller } from "react-scroll";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
@@ -7,8 +7,21 @@ import { FaBars, FaTimes, FaVolumeUp, FaVolumeMute } from "react-icons/fa";
 import ThemeToggle from "./ThemeToggle";
 import { useSound } from "../context/SoundContext";
 
+const mobileMediaQuery = "(max-width: 1023px)";
+function subscribeMobileQuery(cb) {
+    if (typeof window === "undefined") return () => {};
+    const mq = window.matchMedia(mobileMediaQuery);
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+}
+function getMobileSnapshot() {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia(mobileMediaQuery).matches;
+}
+
 const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const isMobileViewport = useSyncExternalStore(subscribeMobileQuery, getMobileSnapshot, () => false);
     const location = useLocation();
     const navigate = useNavigate();
     const isHome = location.pathname === "/";
@@ -20,7 +33,7 @@ const Navbar = () => {
     const smoothY = useSpring(scrollY, { stiffness: 100, damping: 20 });
 
     // Smooth clamping logic for Navbar
-    const widthTransform = useTransform(smoothY, [0, 200], ["70%", "100%"]);
+    const widthTransform = useTransform(smoothY, [0, 200], ["82%", "100%"]);
     const topTransform = useTransform(smoothY, [0, 200], ["20px", "0px"]);
     const borderRadiusTransform = useTransform(smoothY, [0, 200], ["40px", "0px"]);
     const backgroundColorTransform = useTransform(
@@ -29,10 +42,10 @@ const Navbar = () => {
         ["rgba(10,10,10,0.6)", "rgba(0,0,0,0.8)"]
     );
 
-    // Force values to stay at "scrolled" state if past threshold (handled by clamp in Framer Motion implicitly, but ensured here)
-    const width = isHome ? widthTransform : "100%";
-    const top = isHome ? topTransform : "0px";
-    const borderRadius = isHome ? borderRadiusTransform : "0px";
+    // Keep desktop shrinking/expanding pill intact for #10 while preventing <1024px pill overflow
+    const width = !isHome ? "100%" : isMobileViewport ? "calc(100% - 1rem)" : widthTransform;
+    const top = !isHome ? "0px" : isMobileViewport ? "12px" : topTransform;
+    const borderRadius = !isHome ? "0px" : isMobileViewport ? "24px" : borderRadiusTransform;
     const backgroundColor = isHome ? backgroundColorTransform : "rgba(0,0,0,0.8)";
     const paddingX = useTransform(smoothY, [0, 200], ["2rem", "1.5rem"]);
     const backdropBlurValue = useTransform(smoothY, [0, 50], [20, 10]);
@@ -42,6 +55,22 @@ const Navbar = () => {
 
     const borderWidth = isHome ? homeBorderWidth : "0px";
     const shineOpacity = isHome ? homeShineOpacity : 0;
+
+    useEffect(() => {
+        if (!mobileMenuOpen) return undefined;
+        const onKeyDown = (e) => {
+            if (e.key === "Escape") {
+                setMobileMenuOpen(false);
+            }
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [mobileMenuOpen]);
 
     const { toggleMute } = useSound();
 
@@ -90,54 +119,58 @@ const Navbar = () => {
                     className="absolute inset-0 bg-gradient-to-tr from-white/5 via-transparent to-white/10 pointer-events-none"
                 />
 
-                <div className="flex items-center gap-2 relative z-10">
-                    <div
+                <div className="flex items-center gap-2 relative z-10 shrink-0">
+                    <button
+                        type="button"
                         onClick={() => handleNavigation('home')}
-                        className="text-xl md:text-2xl font-black tracking-tighter text-white cursor-pointer"
+                        className="min-h-[44px] flex items-center text-lg sm:text-xl md:text-2xl font-black tracking-tighter text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded-lg px-1"
                     >
                         Abhinivesh<span className="text-orange-500">.</span>
-                    </div>
+                    </button>
                 </div>
 
                 {/* Desktop Menu */}
-                <ul className="hidden md:flex gap-8 items-center text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] relative z-10">
+                <ul className="hidden lg:flex gap-5 xl:gap-8 items-center text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] relative z-10">
                     <li>
-                        <span
+                        <button
+                            type="button"
                             onClick={() => handleNavigation('home')}
-                            className={`cursor-pointer hover:text-orange-500 transition-colors ${isHome ? 'text-white' : ''}`}
+                            className={`min-h-[44px] flex items-center cursor-pointer hover:text-orange-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded px-1 uppercase ${isHome ? 'text-white' : ''}`}
                         >
                             Home
-                        </span>
+                        </button>
                     </li>
                     {["Skills", "Projects", "Experience"].map((item) => (
                         <li key={item}>
-                            <span
+                            <button
+                                type="button"
                                 onClick={() => handleNavigation(item.toLowerCase())}
-                                className="cursor-pointer hover:text-orange-500 transition-colors"
+                                className="min-h-[44px] flex items-center cursor-pointer hover:text-orange-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded px-1 uppercase"
                             >
                                 {item}
-                            </span>
+                            </button>
                         </li>
                     ))}
                     <li>
-                        <RouterLink to="/about" className={`hover:text-orange-500 transition-colors ${!isHome ? 'text-white' : ''}`}>
+                        <RouterLink
+                            to="/about"
+                            className={`min-h-[44px] flex items-center hover:text-orange-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded px-1 ${!isHome ? 'text-white' : ''}`}
+                        >
                             About
                         </RouterLink>
                     </li>
                     <li>
-                        <ScrollLink
-                            to="contact"
-                            offset={-100}
-                            smooth={true}
-                            duration={500}
-                            className="cursor-pointer hover:text-orange-500 transition-colors"
+                        <button
+                            type="button"
+                            onClick={() => handleNavigation('contact')}
+                            className="min-h-[44px] flex items-center cursor-pointer hover:text-orange-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded px-1 uppercase"
                         >
                             Contact
-                        </ScrollLink>
+                        </button>
                     </li>
                 </ul>
 
-                <div className="hidden md:flex items-center gap-6 relative z-10">
+                <div className="hidden lg:flex items-center gap-4 xl:gap-6 relative z-10 shrink-0">
                     <ThemeToggle />
 
                     <button
@@ -155,26 +188,37 @@ const Navbar = () => {
                         href="/assets/Abhinivesh S resume.pdf"
                         download="Abhinivesh_Resume.pdf"
                         onClick={playClick}
-                        className="px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-white transition-all backdrop-blur-md"
+                        className="min-h-[44px] flex items-center px-5 lg:px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-white transition-all backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A]"
                     >
                         Resume
                     </a>
                 </div>
 
                 {/* Mobile Menu Toggle */}
-                <div className="md:hidden text-white cursor-pointer z-50 p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-                    {mobileMenuOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
-                </div>
+                <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-nav-drawer"
+                    aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                    className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer z-50 rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A]"
+                >
+                    {mobileMenuOpen ? <FaTimes size={22} aria-hidden="true" /> : <FaBars size={22} aria-hidden="true" />}
+                </button>
             </motion.nav>
 
             {/* Mobile Menu Overlay */}
             <AnimatePresence>
                 {mobileMenuOpen && (
                     <motion.div
+                        id="mobile-nav-drawer"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Mobile navigation"
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
-                        className="fixed inset-0 bg-black/95 backdrop-blur-xl z-[900] flex flex-col items-center justify-center space-y-8"
+                        className="fixed inset-0 bg-black/95 backdrop-blur-xl z-[900] overflow-y-auto flex flex-col items-center justify-center gap-5 sm:gap-6 px-6 py-24 pt-[calc(6rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]"
                     >
                         {/* Mobile Sound Toggle */}
                         <button
@@ -182,7 +226,7 @@ const Navbar = () => {
                             onClick={toggleMute}
                             aria-pressed={!isMuted}
                             aria-label={isMuted ? 'Enable sound effects' : 'Mute sound effects'}
-                            className="min-w-[44px] min-h-[44px] px-5 py-3 flex items-center justify-center gap-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-colors cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] px-5 py-3 flex items-center justify-center gap-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-colors cursor-pointer"
                         >
                             {!isMuted ? <FaVolumeUp size={20} aria-hidden="true" /> : <FaVolumeMute size={20} aria-hidden="true" />}
                             <span className="text-xs font-bold uppercase tracking-widest">
@@ -194,7 +238,7 @@ const Navbar = () => {
                                 <motion.div
                                     initial={{ y: 40 }}
                                     animate={{ y: 0 }}
-                                    transition={{ duration: 0.5 }}
+                                    transition={{ duration: 0.4 }}
                                 >
                                     {item === "About" ? (
                                         <RouterLink
@@ -203,22 +247,34 @@ const Navbar = () => {
                                                 playClick();
                                                 setMobileMenuOpen(false);
                                             }}
-                                            className="text-3xl font-black text-white hover:text-orange-500 uppercase"
+                                            className="min-h-[44px] flex items-center justify-center text-2xl sm:text-3xl font-black text-white hover:text-orange-500 uppercase px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded-lg"
                                         >
                                             {item}
                                         </RouterLink>
                                     ) : (
-                                        <span
+                                        <button
+                                            type="button"
                                             onClick={() => handleNavigation(item.toLowerCase())}
-                                            className="text-3xl font-black text-white hover:text-orange-500 uppercase cursor-pointer"
+                                            className="min-h-[44px] flex items-center justify-center text-2xl sm:text-3xl font-black text-white hover:text-orange-500 uppercase cursor-pointer px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E1A] rounded-lg"
                                         >
                                             {item}
-                                        </span>
+                                        </button>
                                     )}
                                 </motion.div>
                             </div>
                         ))}
-                        <div className="mt-8">
+                        <a
+                            href="/assets/Abhinivesh S resume.pdf"
+                            download="Abhinivesh_Resume.pdf"
+                            onClick={() => {
+                                playClick();
+                                setMobileMenuOpen(false);
+                            }}
+                            className="min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-xs font-black uppercase tracking-widest text-white transition-colors"
+                        >
+                            Download Resume
+                        </a>
+                        <div className="pt-2">
                             <ThemeToggle />
                         </div>
                     </motion.div>
