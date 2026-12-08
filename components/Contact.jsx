@@ -42,7 +42,7 @@ const Contact = () => {
         <section
             id="contact"
             ref={containerRef}
-            className="relative py-32 bg-neutral-50 dark:bg-black overflow-hidden px-6 transition-colors duration-300"
+            className="relative py-[var(--space-section-y)] bg-neutral-50 dark:bg-black overflow-hidden px-4 sm:px-6 transition-colors duration-300"
         >
             {/* Dynamic Background Elements */}
             <div className="absolute inset-0 pointer-events-none opacity-50">
@@ -72,7 +72,7 @@ const Contact = () => {
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-6xl md:text-8xl font-black mb-6 tracking-tighter text-center"
+                        className="text-[clamp(2.75rem,9vw,6rem)] font-black mb-6 tracking-tighter text-center leading-none"
                     >
                         LET&apos;S <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">CONNECT</span>
                     </motion.h2>
@@ -131,23 +131,24 @@ const Contact = () => {
                             className="pt-6"
                         >
                             <h4 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-6">Social Profiles</h4>
-                            <div className="flex gap-4 flex-wrap">
+                            <div className="flex gap-3 sm:gap-4 flex-wrap">
                                 {[
-                                    { icon: FaGithub, link: "https://github.com/ABHISA888", color: "hover:bg-neutral-800" },
-                                    { icon: FaLinkedin, link: "https://www.linkedin.com/in/abhinivesh-s-888894sa/", color: "hover:bg-blue-600/20 hover:text-blue-400" },
-                                    { icon: SiLeetcode, link: "https://leetcode.com/u/Abhisa8888/", color: "hover:bg-yellow-600/20 hover:text-yellow-500" },
-                                    { icon: FaInstagram, link: "https://www.instagram.com/abhisa8888/", color: "hover:bg-pink-600/20 hover:text-pink-400" },
+                                    { label: "GitHub", icon: FaGithub, link: "https://github.com/ABHISA888", color: "hover:bg-neutral-800 hover:text-white" },
+                                    { label: "LinkedIn", icon: FaLinkedin, link: "https://www.linkedin.com/in/abhinivesh-s-888894sa/", color: "hover:bg-blue-600/20 hover:text-blue-400" },
+                                    { label: "LeetCode", icon: SiLeetcode, link: "https://leetcode.com/u/Abhisa8888/", color: "hover:bg-yellow-600/20 hover:text-yellow-500" },
+                                    { label: "Instagram", icon: FaInstagram, link: "https://www.instagram.com/abhisa8888/", color: "hover:bg-pink-600/20 hover:text-pink-400" },
                                 ].map((social, index) => (
                                     <motion.a
                                         key={index}
                                         href={social.link}
                                         target="_blank"
                                         rel="noreferrer"
-                                        whileHover={{ scale: 1.1, y: -5 }}
-                                        whileTap={{ scale: 0.9 }}
-                                        className={`w-14 h-14 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/5 rounded-2xl flex items-center justify-center text-2xl text-neutral-900 dark:text-white transition-all duration-300 cursor-pointer shadow-sm dark:shadow-none hover:shadow-md ${social.color}`}
+                                        aria-label={social.label}
+                                        whileHover={{ scale: 1.08, y: -3 }}
+                                        whileTap={{ scale: 0.94 }}
+                                        className={`w-12 h-12 sm:w-14 sm:h-14 min-w-[44px] min-h-[44px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/5 rounded-2xl flex items-center justify-center text-xl sm:text-2xl text-neutral-900 dark:text-white transition-all duration-300 cursor-pointer shadow-sm dark:shadow-none hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${social.color}`}
                                     >
-                                        <social.icon />
+                                        <social.icon aria-hidden="true" />
                                     </motion.a>
                                 ))}
                             </div>
@@ -160,9 +161,9 @@ const Contact = () => {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="flex flex-col h-full"
+                        className="flex flex-col h-full min-w-0"
                     >
-                        <div className="bg-white/40 dark:bg-neutral-900/40 backdrop-blur-2xl p-8 md:p-12 rounded-[2.5rem] border border-neutral-200 dark:border-white/10 shadow-2xl relative overflow-hidden group transition-colors duration-300">
+                        <div className="bg-white/40 dark:bg-neutral-900/40 backdrop-blur-2xl p-6 sm:p-8 md:p-12 rounded-[2rem] sm:rounded-[2.5rem] border border-neutral-200 dark:border-white/10 shadow-2xl relative overflow-hidden group transition-colors duration-300">
                             {/* Form Glow */}
                             <div className="absolute -top-24 -right-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-colors duration-500" />
 
@@ -266,17 +267,17 @@ const ContactInfoCard = ({ icon: Icon, label, value, color, delay }) => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay }}
             whileHover={{ x: 10 }}
-            className="flex items-center gap-6 p-6 rounded-3xl bg-white/40 dark:bg-neutral-900/40 border border-neutral-200 dark:border-white/5 hover:border-orange-500/30 dark:hover:border-white/10 transition-all cursor-default group shadow-sm dark:shadow-none"
+            className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/40 dark:bg-neutral-900/40 border border-neutral-200 dark:border-white/5 hover:border-orange-500/30 dark:hover:border-white/10 transition-all cursor-default group shadow-sm dark:shadow-none min-w-0"
         >
-            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl transition-all duration-300 ${color === 'orange' ? 'bg-orange-500/10 text-orange-500 group-hover:bg-orange-500 group-hover:text-white' :
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl flex items-center justify-center text-xl sm:text-2xl transition-all duration-300 ${color === 'orange' ? 'bg-orange-500/10 text-orange-500 group-hover:bg-orange-500 group-hover:text-white' :
                 color === 'purple' ? 'bg-purple-500/10 text-purple-500 group-hover:bg-purple-500 group-hover:text-white' :
                     'bg-blue-500/10 text-blue-500 group-hover:bg-blue-500 group-hover:text-white'
                 }`}>
-                <Icon />
+                <Icon aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
                 <p className="text-xs text-gray-500 uppercase tracking-[0.2em] mb-1 font-bold">{label}</p>
-                <p className="text-xl font-medium text-neutral-900 dark:text-white transition-colors duration-300">{value}</p>
+                <p className="text-base sm:text-xl font-medium text-neutral-900 dark:text-white transition-colors duration-300 break-words">{value}</p>
             </div>
         </motion.div>
     );

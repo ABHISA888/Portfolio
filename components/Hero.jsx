@@ -1,12 +1,9 @@
 'use client';
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
-import { useTheme } from "../context/ThemeContext";
 const userImage = "/assets/me.png";
 
 const Hero = () => {
-  const { theme } = useTheme();
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -21,7 +18,7 @@ const Hero = () => {
   const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-screen bg-neutral-50 dark:bg-black overflow-hidden font-sans flex items-end justify-center transition-colors duration-300">
+    <div ref={containerRef} className="relative w-full min-h-[100svh] h-[100dvh] pt-20 pb-4 bg-neutral-50 dark:bg-black overflow-hidden font-sans flex items-end justify-center transition-colors duration-300">
 
 
       {/* 2. Background Elements (Liquid Glass Feel) */}
@@ -53,44 +50,34 @@ const Hero = () => {
       {/* 3. Huge Text Layer (Background) - Z-Index 10 */}
       <motion.div
         style={{ y: textY }}
-        className="absolute inset-0 flex flex-col items-center justify-center z-10 pt-20 pointer-events-none"
+        className="absolute inset-0 flex flex-col items-center justify-start lg:justify-center z-10 px-4 pt-28 sm:pt-32 lg:pt-20 pb-8 pointer-events-none"
       >
-        {/* Desktop Title - Crystal Glass Effect */}
-        <h1 className="hidden md:block text-[18vw] font-black leading-none tracking-tighter uppercase whitespace-nowrap transition-all duration-500
-          text-transparent bg-clip-text bg-gradient-to-b from-neutral-900/60 to-neutral-500/30 
-          dark:from-white/60 dark:to-white/10 filter drop-shadow-[0_10px_10px_rgba(0,0,0,0.15)]
-          [-webkit-text-stroke:1px_rgba(255,255,255,0.1)] dark:[-webkit-text-stroke:1px_rgba(255,255,255,0.05)]"
+        <h1 className="max-w-full text-center text-[length:var(--type-hero)] font-black leading-[0.92] tracking-tighter uppercase transition-all duration-500
+          text-transparent bg-clip-text bg-gradient-to-b from-neutral-900/65 to-neutral-500/30
+          dark:from-white/65 dark:to-white/15 filter drop-shadow-[0_10px_10px_rgba(0,0,0,0.15)]
+          [-webkit-text-stroke:1px_rgba(255,255,255,0.1)] dark:[-webkit-text-stroke:1px_rgba(255,255,255,0.05)] lg:whitespace-nowrap"
         >
           Abhinivesh
         </h1>
-        {/* Mobile Title - Crystal Glass Effect */}
-        <div className="md:hidden flex flex-col items-center pb-24 w-full px-2">
-          <h1 className="text-[13vw] font-black leading-none tracking-tighter uppercase relative top-8 transition-all duration-500
-            text-transparent bg-clip-text bg-gradient-to-b from-neutral-900/60 to-neutral-500/30 
-            dark:from-white/60 dark:to-white/10 [-webkit-text-stroke:1px_rgba(255,255,255,0.1)] whitespace-nowrap"
-          >
-            ABHINIVESH
-          </h1>
-        </div>
 
-        <div className="flex items-center gap-4 mt-8 md:mt-4">
-          <div className="h-1 w-12 md:w-24 bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
-          <p className="text-sm md:text-3xl text-gray-500 dark:text-gray-400 font-light tracking-[0.3em] md:tracking-[0.5em] uppercase text-center transition-colors duration-300">
+        <div className="flex items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6 max-w-full px-2">
+          <div className="h-1 w-8 sm:w-14 md:w-20 lg:w-24 shrink-0 bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
+          <p className="text-[length:var(--type-hero-subtitle)] text-neutral-600 dark:text-gray-300 font-light tracking-[clamp(0.14em,0.35vw,0.42em)] uppercase text-center transition-colors duration-300">
             Full Stack Developer
           </p>
-          <div className="h-1 w-12 md:w-24 bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
+          <div className="h-1 w-8 sm:w-14 md:w-20 lg:w-24 shrink-0 bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" />
         </div>
       </motion.div>
 
       {/* 4. Image Layer (Foreground) - Z-Index 20 */}
       <motion.div
         style={{ y: imageY, scale: imageScale }}
-        className="absolute bottom-0 left-0 right-0 md:left-auto md:right-[15%] h-full md:h-[95vh] z-20 flex items-end justify-center md:block pointer-events-none"
+        className="relative z-20 w-full flex items-end justify-center lg:justify-end lg:pr-[12%] pointer-events-none"
       >
         <img
           src={userImage}
           alt="Abhinivesh"
-          className="relative z-10 h-[75%] md:h-full w-auto object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.2)] transition-all duration-700"
+          className="relative z-10 max-h-[54dvh] sm:max-h-[58dvh] md:max-h-[60dvh] lg:max-h-[85dvh] w-auto max-w-[92vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.2)] transition-all duration-700"
         />
       </motion.div>
 

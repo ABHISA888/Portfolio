@@ -1,9 +1,8 @@
 'use client';
-import React, { useMemo } from "react";
+import React, { useSyncExternalStore } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Float, OrbitControls, Stars } from "@react-three/drei";
-import * as THREE from "three";
-import { useTheme } from "../context/ThemeContext"; // Import useTheme
+import { Float, OrbitControls, Stars, Html } from "@react-three/drei";
+import { useTheme } from "../context/ThemeContext";
 
 const skills = [
     "React", "Three.js", "Tailwind", "Python", "Node.js",
@@ -11,56 +10,35 @@ const skills = [
     "UI/UX", "Next.js", "Vite", "MongoDB", "C++", "HTML", "CSS"
 ];
 
-const Word = ({ children, position }) => {
-    const color = new THREE.Color();
-    const fontProps = {
-        fontSize: 2.5,
-        letterSpacing: -0.05,
-        lineHeight: 1,
-        "material-toneMapped": false
-    };
-
-    return (
-        <Float floatIntensity={5} rotationIntensity={1}>
-            {/* Simple Text Mesh - using a basic mesh for now to avoid loading external fonts if possible, 
-           but R3F usually needs a font file for Text3D. 
-           However, drei's <Text> (sdf) works well with default fonts from Google. 
-           We'll simply simulate "floating particles" if Text is tricky without font url, 
-           BUT standard Drei Text often defaults gracefully or we can use a standard URL.
-           Let's use a standard 3D approach: Sprites or simple text if we can trust the default.
-           
-           Actually, to be safe and "Pro", I'll use a Spherical distribution of simple HTML overlays 
-           or just pure Canvas drawing if I want to be 100% sure it works without external assets.
-           
-           Refining plan: Use 'Html' from @react-three/drei to mix DOM text with 3D. 
-           It is cleaner and easier to style.
-       */}
-        </Float>
-    )
+const desktopCloudMedia = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+function subscribeCloudMedia(cb) {
+    if (typeof window === "undefined") return () => {};
+    const mq = window.matchMedia(desktopCloudMedia);
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
 }
-
-
-// Re-implementing with a simpler, robust "Tag Cloud" using Html from Drei.
-// This mixes the 3D positioning with CSS styling.
-import { Html } from "@react-three/drei";
+function getCloudMediaSnapshot() {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia(desktopCloudMedia).matches;
+}
 
 const SkillCloud = () => {
     const { theme } = useTheme();
-    const fogColor = theme === 'dark' ? '#000' : '#fafafa'; // neutral-50 equivalent
+    const fogColor = theme === 'dark' ? '#000' : '#fafafa';
 
     return (
-        <div className="w-full h-[400px] md:h-[600px] cursor-grab active:cursor-grabbing">
-            <Canvas camera={{ position: [0, 0, 10], fov: 50 }}>
+        <div className="w-full h-[460px] lg:h-[580px] cursor-grab active:cursor-grabbing">
+            <Canvas camera={{ position: [0, 0, 12], fov: 50 }} dpr={[1, 1.5]}>
                 <fog attach="fog" args={[fogColor, 10, 25]} />
                 <ambientLight intensity={0.5} />
                 <pointLight position={[10, 10, 10]} />
 
                 <OrbitControls enableZoom={false} autoRotate autoRotateSpeed={0.5} />
-                <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+                <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade speed={1} />
 
                 <group>
                     {skills.map((skill, i) => (
-                        <CloudWord key={i} word={skill} index={i} total={skills.length} />
+                        <CloudWord key={skill} word={skill} index={i} total={skills.length} />
                     ))}
                 </group>
             </Canvas>
@@ -69,11 +47,10 @@ const SkillCloud = () => {
 };
 
 const CloudWord = ({ word, index, total }) => {
-    // Spherical distribution
     const phi = Math.acos(-1 + (2 * index) / total);
     const theta = Math.sqrt(total * Math.PI) * phi;
 
-    const radius = 6;
+    const radius = 5.5;
     const x = radius * Math.cos(theta) * Math.sin(phi);
     const y = radius * Math.sin(theta) * Math.sin(phi);
     const z = radius * Math.cos(phi);
@@ -82,7 +59,7 @@ const CloudWord = ({ word, index, total }) => {
         <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
             <Html position={[x, y, z]} center distanceFactor={12} zIndexRange={[100, 0]}>
                 <div
-                    className="px-3 py-1 bg-white/80 dark:bg-white/5 backdrop-blur-md border border-neutral-200 dark:border-white/10 rounded-full text-neutral-900 dark:text-white text-sm font-bold whitespace-nowrap select-none hover:bg-orange-500 hover:scale-110 transition-all duration-300 dark:hover:bg-orange-500 hover:text-white"
+                    className="px-3 py-1 bg-white/85 dark:bg-white/5 backdrop-blur-md border border-neutral-200 dark:border-white/10 rounded-full text-neutral-900 dark:text-white text-sm font-bold whitespace-nowrap select-none hover:bg-orange-500 hover:scale-110 transition-all duration-300 dark:hover:bg-orange-500 hover:text-white"
                     style={{ boxShadow: '0 0 10px rgba(0,0,0,0.1)' }}
                 >
                     {word}
@@ -92,23 +69,40 @@ const CloudWord = ({ word, index, total }) => {
     );
 };
 
+const SkillGridFallback = () => (
+    <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl mx-auto px-4" aria-label="Technical skills">
+        {skills.map((skill) => (
+            <li
+                key={skill}
+                className="min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-white text-sm font-bold text-center shadow-sm dark:shadow-none"
+            >
+                {skill}
+            </li>
+        ))}
+    </ul>
+);
+
 const Skills = () => {
+    const showDesktopCloud = useSyncExternalStore(subscribeCloudMedia, getCloudMediaSnapshot, () => false);
+
     return (
-        <section className="relative w-full py-24 bg-neutral-50 dark:bg-black transition-colors duration-300 overflow-hidden">
-            <div className="container mx-auto px-6">
-                <h2 className="text-4xl md:text-6xl font-bold text-center mb-12 text-neutral-900 dark:text-white transition-colors duration-300">
+        <section className="relative w-full py-[var(--space-section-y)] bg-neutral-50 dark:bg-black transition-colors duration-300 overflow-hidden">
+            <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+                <h2 className="text-[length:var(--type-section)] font-bold text-center mb-6 sm:mb-10 text-neutral-900 dark:text-white transition-colors duration-300 leading-tight">
                     <span className="bg-clip-text text-transparent bg-gradient-to-b from-neutral-900 to-neutral-500 dark:from-white dark:to-neutral-500">
                         Technological Universe
                     </span>
                 </h2>
 
-                <p className="text-center text-gray-600 dark:text-gray-400 mb-8 max-w-lg mx-auto transition-colors duration-300">
-                    Explore the galaxy of tools and technologies I use to bring ideas to life. Drag to rotate.
+                <p className="text-center text-gray-600 dark:text-gray-400 mb-8 sm:mb-10 max-w-lg mx-auto text-sm sm:text-base transition-colors duration-300">
+                    {showDesktopCloud
+                        ? "Explore the galaxy of tools and technologies I use to bring ideas to life. Drag to rotate."
+                        : "Core tools and technologies I use to design and ship full-stack digital products."}
                 </p>
             </div>
 
             <div className="w-full">
-                <SkillCloud />
+                {showDesktopCloud ? <SkillCloud /> : <SkillGridFallback />}
             </div>
         </section>
     );

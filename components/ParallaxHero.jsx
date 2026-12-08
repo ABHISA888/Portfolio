@@ -99,14 +99,13 @@ const ParallaxHero = () => {
     });
 
     return (
-        <div ref={containerRef} className="relative w-full h-[600vh] bg-neutral-900 overflow-visible">
-            <div className="sticky top-0 w-full h-screen overflow-hidden bg-black">
+        <div ref={containerRef} className="relative w-full h-[280vh] md:h-[600vh] bg-neutral-900 overflow-visible">
+            <div className="sticky top-0 w-full h-[100dvh] overflow-hidden bg-black">
 
                 {/* Canvas Renderer for Frame Sequence */}
                 <canvas
                     ref={canvasRef}
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                    style={{ width: '100vw', height: '100vh' }}
                 />
 
                 {!imagesLoaded && (
@@ -114,7 +113,7 @@ const ParallaxHero = () => {
                         <motion.div
                             animate={{ opacity: [0.4, 1, 0.4] }}
                             transition={{ repeat: Infinity, duration: 1.5 }}
-                            className="text-orange-500 font-black text-2xl tracking-[0.3em] uppercase italic"
+                            className="text-orange-500 font-black text-lg sm:text-2xl tracking-[0.25em] sm:tracking-[0.3em] uppercase italic px-4 text-center"
                         >
                             Syncing Reality...
                         </motion.div>
@@ -125,13 +124,13 @@ const ParallaxHero = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/40 dark:from-black/90 dark:via-black/40 to-transparent pointer-events-none z-10" />
 
                 {/* Content Block */}
-                <div className="absolute inset-0 z-20 flex flex-col justify-center px-8 md:px-24 pointer-events-none">
-                    <div className="space-y-6 max-w-4xl">
+                <div className="absolute inset-0 z-20 flex flex-col justify-center px-5 sm:px-8 md:px-24 pointer-events-none">
+                    <div className="space-y-4 sm:space-y-6 max-w-4xl min-w-0">
                         <motion.p
                             initial={{ opacity: 0, x: -30 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.8 }}
-                            className="text-orange-500 font-black text-xl md:text-3xl tracking-widest uppercase italic"
+                            className="text-orange-500 font-black text-base sm:text-xl md:text-3xl tracking-widest uppercase italic"
                         >
                             Digital Alchemy in Progress
                         </motion.p>
@@ -140,19 +139,19 @@ const ParallaxHero = () => {
                             initial={{ opacity: 0, scale: 0.95 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 1 }}
-                            className="text-7xl md:text-[12rem] font-black text-neutral-900 dark:text-white leading-[0.8] tracking-tighter drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] italic"
+                            className="text-[clamp(3.25rem,13vw,11rem)] font-black text-neutral-900 dark:text-white leading-[0.84] tracking-tighter drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] italic"
                         >
                             ABHI<br />
                             <span className="text-orange-500 drop-shadow-[0_0_20px_rgba(249,115,22,0.6)]">PRIME</span>
                         </motion.h1>
 
-                        <div className="h-3 w-48 bg-orange-500 rounded-full shadow-[0_0_30px_rgba(249,115,22,0.8)]" />
+                        <div className="h-2.5 sm:h-3 w-32 sm:w-48 bg-orange-500 rounded-full shadow-[0_0_30px_rgba(249,115,22,0.8)]" />
 
                         <motion.p
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5, duration: 1 }}
-                            className="text-gray-700 dark:text-gray-200 text-xl md:text-3xl font-medium leading-relaxed max-w-2xl bg-white/5 dark:bg-black/20 backdrop-blur-xl p-8 rounded-[2rem] border border-white/10"
+                            className="text-gray-700 dark:text-gray-200 text-base sm:text-xl md:text-3xl font-medium leading-relaxed max-w-2xl bg-white/5 dark:bg-black/20 backdrop-blur-xl p-5 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] border border-white/10"
                         >
                             Where complex engineering meets pixel-perfect artistry.
                             <br />
