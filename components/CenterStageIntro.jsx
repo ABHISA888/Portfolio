@@ -323,7 +323,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
             role="dialog"
             aria-modal="true"
             aria-label="Portfolio introduction"
-            className="fixed inset-0 z-[9000] overflow-hidden flex items-center justify-center bg-white text-[#18191F]"
+            className="fixed inset-0 h-[100dvh] min-h-[100svh] z-[9000] overflow-hidden flex items-center justify-center bg-white text-[#18191F]"
         >
             {/* Screen-reader status announcements */}
             <div className="sr-only" aria-live="polite">
@@ -399,7 +399,7 @@ const CenterStageIntro = ({ onComplete, forceReplay = false, isClientReady = tru
             {/* Phase 2 & 3: Real Center Stage Video Stage */}
             <div
                 ref={stageRef}
-                className="relative z-10 w-full h-full flex items-center justify-center bg-white will-change-transform"
+                className="relative z-10 w-full h-full max-w-[min(100vw,1600px)] flex items-center justify-center bg-white px-2 pt-14 pb-4 sm:p-0 will-change-transform"
             >
                 {shouldMountVideo && (
                     <video

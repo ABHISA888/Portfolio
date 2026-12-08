@@ -104,53 +104,52 @@ const DeepDive = () => {
     });
 
     return (
-        <div ref={containerRef} className="relative w-full h-[800vh] bg-neutral-900 overflow-visible">
-            <div className="sticky top-0 w-full h-screen overflow-hidden bg-black">
+        <div ref={containerRef} className="relative w-full h-[320vh] md:h-[800vh] bg-neutral-900 overflow-visible">
+            <div className="sticky top-0 w-full h-[100dvh] overflow-hidden bg-black">
                 <canvas
                     ref={canvasRef}
-                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                    style={{ width: '100vw', height: '100vh', opacity: 0.6 }}
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-60"
                 />
 
                 {/* Content Overlay */}
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
-                    <motion.div style={{ opacity: section1Opacity, y: section2Y }}>
-                        <h2 className="text-6xl md:text-[10rem] font-black leading-none tracking-tighter uppercase italic
-                            text-transparent bg-clip-text bg-gradient-to-b from-white/90 to-white/20 
-                            drop-shadow-[0_20px_50px_rgba(1,1,1,0.5)]"
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 sm:px-6 pointer-events-none">
+                    <motion.div style={{ opacity: section1Opacity, y: section2Y }} className="max-w-full min-w-0">
+                        <h2 className="text-[clamp(2.5rem,10vw,9rem)] font-black leading-none tracking-tighter uppercase italic
+                            text-transparent bg-clip-text bg-gradient-to-b from-white/90 to-white/20
+                            drop-shadow-[0_20px_50px_rgba(1,1,1,0.5)] break-words"
                         >
                             THE<br />Progress over perfection.
                         </h2>
-                        <div className="h-2 w-32 bg-orange-500 mx-auto my-6 rounded-full shadow-[0_0_20px_#f97316]" />
-                        <p className="text-orange-500 font-black text-xl tracking-[0.3em] uppercase italic">Infinite Possibilities</p>
+                        <div className="h-2 w-24 sm:w-32 bg-orange-500 mx-auto my-5 sm:my-6 rounded-full shadow-[0_0_20px_#f97316]" />
+                        <p className="text-orange-500 font-black text-base sm:text-xl tracking-[0.22em] sm:tracking-[0.3em] uppercase italic">Infinite Possibilities</p>
                     </motion.div>
 
                     <motion.div
-                        className="max-w-4xl"
+                        className="max-w-4xl min-w-0 px-2"
                         style={{ opacity: section2Opacity, y: section2Y }}
                     >
-                        <h2 className="text-5xl md:text-8xl font-black text-white mb-8 italic tracking-tight leading-none">
+                        <h2 className="text-[clamp(2.4rem,8vw,6rem)] font-black text-white mb-6 sm:mb-8 italic tracking-tight leading-none">
                             CRAFTING<br /><span className="text-orange-500">BEYOND</span> CODE
                         </h2>
-                        <p className="text-gray-300 text-xl md:text-3xl font-medium leading-relaxed bg-black/40 backdrop-blur-xl p-8 rounded-[2rem] border border-white/10">
+                        <p className="text-gray-300 text-base sm:text-xl md:text-3xl font-medium leading-relaxed bg-black/40 backdrop-blur-xl p-5 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] border border-white/10">
                             Every frame, every pixel, every line of code is part of a larger story.
                             A story of continuous growth and technical mastery.
                         </p>
                     </motion.div>
 
-                    <motion.div style={{ opacity: section3Opacity, y: section2Y }}>
-                        <h2 className="text-6xl md:text-[12rem] font-black text-white mb-4 italic tracking-tighter leading-none
+                    <motion.div style={{ opacity: section3Opacity, y: section2Y }} className="max-w-full min-w-0">
+                        <h2 className="text-[clamp(3.25rem,12vw,11rem)] font-black text-white mb-4 italic tracking-tighter leading-none
                             text-transparent bg-clip-text bg-gradient-to-b from-white to-orange-500/50"
                         >
                             LET&apos;S<br />BUILD
                         </h2>
-                        <div className="h-2 w-48 bg-orange-500 mx-auto my-6 rounded-full shadow-[0_0_30px_#f97316]" />
-                        <p className="text-orange-500 font-black text-xl tracking-[0.3em] uppercase italic animate-pulse">System Ready for Deployment</p>
+                        <div className="h-2 w-32 sm:w-48 bg-orange-500 mx-auto my-5 sm:my-6 rounded-full shadow-[0_0_30px_#f97316]" />
+                        <p className="text-orange-500 font-black text-base sm:text-xl tracking-[0.22em] sm:tracking-[0.3em] uppercase italic animate-pulse">System Ready for Deployment</p>
                     </motion.div>
                 </div>
 
                 {/* Progress UI */}
-                <div className="absolute bottom-12 left-12 right-12 z-30 flex items-center justify-between">
+                <div className="absolute bottom-8 sm:bottom-12 left-4 right-4 sm:left-12 sm:right-12 z-30 flex items-center justify-between">
                     <div className="flex flex-col">
                         <span className="text-white/40 font-mono text-[10px] tracking-widest uppercase">Depth Analysis</span>
                         <motion.span className="text-orange-500 font-mono text-xs font-bold uppercase">

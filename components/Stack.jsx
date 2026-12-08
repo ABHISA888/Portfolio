@@ -101,9 +101,9 @@ const Stack = ({
     cardDimensions = { width: 300, height: 250 },
     randomRotation = true
 }) => {
-    // Generate unique IDs for cards
+    // Generate deterministic IDs for cards cleanly across mounts
     const [stack, setStack] = useState(() =>
-        cards.map((content, i) => ({ id: `card-${i}-${Math.random()}`, content }))
+        cards.map((content, i) => ({ id: `card-${i}`, content }))
     );
 
     const moveToEnd = () => {
@@ -117,8 +117,8 @@ const Stack = ({
 
     return (
         <div
-            className="relative flex items-center justify-center p-8"
-            style={{ width: cardDimensions.width, height: cardDimensions.height + 60 }}
+            className="relative flex items-center justify-center p-4 sm:p-8 max-w-full"
+            style={{ width: cardDimensions.width, height: cardDimensions.height + 48 }}
         >
             <AnimatePresence>
                 {stack.map((card, index) => (

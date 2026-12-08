@@ -139,7 +139,7 @@ const AboutPage = () => {
             ${gamify
                 ? 'bg-neutral-900 text-white !border-4 !border-orange-500/20'
                 : 'bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white'} 
-            px-6 pt-32 pb-20`}>
+            px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-20`}>
 
             {/* HUD Scanline Overlay (Gamified) */}
             {gamify && (
@@ -175,7 +175,7 @@ const AboutPage = () => {
                         initial={{ opacity: 0, y: 20, scale: 0.8 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
-                        className="fixed bottom-10 right-10 z-[3000] bg-orange-500 text-white px-6 py-4 rounded-2xl font-black shadow-[0_0_30px_#f97316] uppercase tracking-widest text-sm italic"
+                        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-10 sm:right-10 z-[3000] bg-orange-500 text-white px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl font-black shadow-[0_0_30px_#f97316] uppercase tracking-widest text-xs sm:text-sm italic text-center sm:text-left"
                     >
                         {feedback}
                     </motion.div>
@@ -218,6 +218,7 @@ const AboutPage = () => {
                                 </div>
                                 <div className="h-8 w-px bg-white/10" />
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setUserInteracted(true);
                                         toggleMute();
@@ -225,9 +226,11 @@ const AboutPage = () => {
                                             playLocalSound('toggle');
                                         }
                                     }}
-                                    className="p-2 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-colors"
+                                    aria-pressed={!isMuted}
+                                    aria-label={isMuted ? 'Enable sound effects' : 'Mute sound effects'}
+                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white/5 text-white hover:bg-white/10 transition-colors cursor-pointer"
                                 >
-                                    {!isMuted ? <FaVolumeUp size={16} /> : <FaVolumeMute size={16} />}
+                                    {!isMuted ? <FaVolumeUp size={16} aria-hidden="true" /> : <FaVolumeMute size={16} aria-hidden="true" />}
                                 </button>
                             </motion.div>
                         )}
@@ -259,7 +262,7 @@ const AboutPage = () => {
                 <motion.h1
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`text-5xl sm:text-7xl md:text-9xl font-black mb-16 text-center relative z-10 italic tracking-tighter transition-colors duration-500
+                    className={`text-[clamp(2.75rem,10vw,7.5rem)] font-black mb-10 sm:mb-16 text-center relative z-10 italic tracking-tighter leading-none transition-colors duration-500
                         ${gamify ? '!text-white' : 'text-neutral-900 dark:text-white'}`}
                 >
                     About <span className={`drop-shadow-[0_0_15px_rgba(249,115,22,0.8)] ${gamify ? 'text-orange-500 animate-pulse' : 'text-orange-500'}`}>Me.</span>
@@ -417,7 +420,7 @@ const AboutPage = () => {
                                     }
                                 }}
                                 onMouseEnter={() => playGlobalSound(SOUNDS.click)}
-                                className="w-full sm:w-auto px-12 py-6 bg-orange-500 text-white font-black text-xl rounded-full hover:bg-orange-600 transition-all shadow-[0_20px_40px_rgba(249,115,22,0.3)] flex items-center justify-center gap-4 group"
+                                className="w-full sm:w-auto min-h-[44px] px-8 sm:px-12 py-4 sm:py-6 bg-orange-500 text-white font-black text-base sm:text-xl rounded-full hover:bg-orange-600 transition-all shadow-[0_20px_40px_rgba(249,115,22,0.3)] flex items-center justify-center gap-3 sm:gap-4 group"
                             >
                                 <FaDownload className={gamify && achievements.includes('resume') ? 'animate-bounce' : 'group-hover:translate-y-1 transition-transform'} />
                                 GET RESUME
@@ -425,7 +428,7 @@ const AboutPage = () => {
 
                             {/* LOGO / QR INTERACTION */}
                             <div
-                                className="relative w-40 h-40 cursor-pointer group"
+                                className="relative w-32 h-32 sm:w-40 sm:h-40 cursor-pointer group shrink-0"
                                 onMouseEnter={() => {
                                     setShowQR(true);
                                     if (gamify) {
