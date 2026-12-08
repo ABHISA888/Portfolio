@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @variant dark (&:where(.dark, .dark *));
 
+:root {
+  --type-hero: clamp(2.85rem, 14vw, 13.5rem);
+  --type-hero-subtitle: clamp(0.75rem, 2.3vw, 1.65rem);
+  --type-display: clamp(2.5rem, 10vw, 9.5rem);
+  --type-section: clamp(2rem, 5vw, 4.5rem);
+  --space-section-y: clamp(3.5rem, 7vw, 7rem);
+  --space-container-x: clamp(1rem, 4vw, 3rem);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: 'Outfit', sans-serif;
   @apply bg-neutral-50 text-neutral-900 dark:bg-black dark:text-white transition-colors duration-300;

@@ -168,7 +168,7 @@ const MainContent = ({ showIntro, onReplayIntro, lenisRef }) => {
                             if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
                             onReplayIntro();
                         }}
-                        className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-300 hover:text-orange-500 dark:hover:text-orange-400 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded px-2 py-1 cursor-pointer"
+                        className="min-h-[44px] inline-flex items-center justify-center text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-300 hover:text-orange-500 dark:hover:text-orange-400 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-full px-4 py-2 cursor-pointer"
                     >
                         Replay entry
                     </button>
