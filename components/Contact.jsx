@@ -1,18 +1,12 @@
 'use client';
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FaPaperPlane, FaGithub, FaLinkedin, FaInstagram, FaEnvelope, FaMapMarkerAlt, FaPhone } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
 
-const Contact = () => {
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        message: "",
-    });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
+const CONTACT_EMAIL = "abhisa8888@gmail.com";
 
+const Contact = () => {
     const containerRef = useRef(null);
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -21,22 +15,6 @@ const Contact = () => {
 
     const y1 = useTransform(scrollYProgress, [0, 1], [0, -200]);
     const y2 = useTransform(scrollYProgress, [0, 1], [0, 200]);
-
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        // Simulate API call
-        setTimeout(() => {
-            setIsSubmitting(false);
-            setSubmitted(true);
-            setFormData({ name: "", email: "", message: "" });
-            setTimeout(() => setSubmitted(false), 5000);
-        }, 2000);
-    };
 
     return (
         <section
@@ -104,7 +82,7 @@ const Contact = () => {
                             <ContactInfoCard
                                 icon={FaEnvelope}
                                 label="Email"
-                                value="abhisa8888@gmail.com"
+                                value={CONTACT_EMAIL}
                                 color="orange"
                                 delay={0.1}
                             />
@@ -166,90 +144,23 @@ const Contact = () => {
                             {/* Form Glow */}
                             <div className="absolute -top-24 -right-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-colors duration-500" />
 
-                            <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
-                                <div className="relative group/input">
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        required
-                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
-                                        placeholder="Name"
-                                        id="name"
-                                    />
-                                    <label
-                                        htmlFor="name"
-                                        className="absolute left-0 top-3 text-gray-500 transition-all peer-focus:-top-4 peer-focus:text-xs peer-focus:text-orange-500 peer-[:not(:placeholder-shown)]:-top-4 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-orange-500 pointer-events-none"
-                                    >
-                                        Your Name
-                                    </label>
-                                </div>
-
-                                <div className="relative group/input">
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        required
-                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent"
-                                        placeholder="Email"
-                                        id="email"
-                                    />
-                                    <label
-                                        htmlFor="email"
-                                        className="absolute left-0 top-3 text-gray-500 transition-all peer-focus:-top-4 peer-focus:text-xs peer-focus:text-orange-500 peer-[:not(:placeholder-shown)]:-top-4 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-orange-500 pointer-events-none"
-                                    >
-                                        Your Email
-                                    </label>
-                                </div>
-
-                                <div className="relative group/input">
-                                    <textarea
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        required
-                                        rows="4"
-                                        className="w-full bg-transparent border-b-2 border-neutral-300 dark:border-white/10 py-3 text-neutral-900 dark:text-white outline-none focus:border-orange-500 transition-all peer placeholder-transparent resize-none"
-                                        placeholder="Message"
-                                        id="message"
-                                    />
-                                    <label
-                                        htmlFor="message"
-                                        className="absolute left-0 top-3 text-gray-500 transition-all peer-focus:-top-4 peer-focus:text-xs peer-focus:text-orange-500 peer-[:not(:placeholder-shown)]:-top-4 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-orange-500 pointer-events-none"
-                                    >
-                                        Your Message
-                                    </label>
-                                </div>
-
-                                <motion.button
+                            <div className="relative z-10 space-y-4">
+                                <h3 className="text-2xl font-bold text-neutral-900 dark:text-white">Send an email</h3>
+                                <p className="text-neutral-700 dark:text-neutral-300">
+                                    Open your email app to write and send a message. If nothing opens,
+                                    copy this address into your inbox:
+                                </p>
+                                <p className="break-words font-medium text-neutral-900 dark:text-white">{CONTACT_EMAIL}</p>
+                                <motion.a
+                                    href={`mailto:${CONTACT_EMAIL}`}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
-                                    disabled={isSubmitting}
-                                    className={`w-full py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all relative overflow-hidden group/btn ${submitted
-                                        ? "bg-green-500 text-white"
-                                        : "bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white"
-                                        }`}
+                                    className="w-full min-h-[44px] px-4 py-4 rounded-2xl font-bold text-center flex items-center justify-center gap-3 bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-orange-600 hover:text-white dark:hover:bg-orange-600 dark:hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
                                 >
-                                    {isSubmitting ? (
-                                        <div className="w-6 h-6 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                                    ) : submitted ? (
-                                        "Message Sent!"
-                                    ) : (
-                                        <>
-                                            Send Message
-                                            <motion.div
-                                                animate={{ x: [0, 5, 0] }}
-                                                transition={{ duration: 1.5, repeat: Infinity }}
-                                            >
-                                                <FaPaperPlane className="text-sm" />
-                                            </motion.div>
-                                        </>
-                                    )}
-                                </motion.button>
-                            </form>
+                                    Open email app
+                                    <FaPaperPlane className="text-sm" aria-hidden="true" />
+                                </motion.a>
+                            </div>
                         </div>
                     </motion.div>
                 </div>
